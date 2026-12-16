@@ -215,7 +215,7 @@ export function Gear({ engineStatus }: { engineStatus: EngineStatus }) {
           <div className="icon-toggles sets" role="group" aria-label="Set">
             {SETS.map((name) => (
               <button key={name} type="button" title={setLabel(name)} aria-label={setLabel(name)} aria-pressed={filters.set === name} onClick={() => toggle("set", name)}>
-                <SetIcon set={name} size={18} />
+                <SetIcon set={name} size={23} />
               </button>
             ))}
           </div>

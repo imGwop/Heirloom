@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export interface TableColumn<Row> {
@@ -146,7 +146,7 @@ export function DataTable<Row>({ columns, rows, rowId, selected, onSelect, onAct
                 {column.value ? (
                   <button type="button" title={column.name} onClick={() => cycle(column)}>
                     {column.label}
-                    {sort?.key === column.key && (sort.order === "asc" ? <ArrowUp size={9} aria-hidden="true" /> : <ArrowDown size={9} aria-hidden="true" />)}
+                    {sort?.key === column.key && (sort.order === "asc" ? <ChevronUp size={9} strokeWidth={3.5} aria-hidden="true" /> : <ChevronDown size={9} strokeWidth={3.5} aria-hidden="true" />)}
                   </button>
                 ) : (
                   <span title={column.name}>{column.label}</span>

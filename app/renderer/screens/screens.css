@@ -336,20 +336,22 @@
   font: inherit;
   cursor: pointer;
 }
-/* The sort arrow sits in the gap beside the label, so sorting a column never changes its width */
+/* The sort mark sits over the middle of the label: above it for lowest first, below it for highest first. It never
+   leaves its own column or changes the column's width. */
 .data-table th button {
   position: relative;
 }
 .data-table th button svg {
   position: absolute;
-  top: 50%;
-  right: calc(100% + 1px);
-  translate: 0 -50%;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--accent);
 }
-.data-table th[data-align="left"] button svg,
-.data-table th:first-child button svg {
-  right: auto;
-  left: calc(100% + 1px);
+.data-table th[aria-sort="ascending"] button svg {
+  bottom: calc(100% - 2px);
+}
+.data-table th[aria-sort="descending"] button svg {
+  top: calc(100% - 2px);
 }
 .data-table th button:hover,
 .data-table th[aria-sort] {
