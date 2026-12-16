@@ -26,6 +26,8 @@ the same save files, with its own search engine and interface.
   and rating filters, reforged stats and substat mods.
 - **[Hero library](#hero-library):** shows the sets, artifacts and stats other players use on the
   same hero, and fills in the filters from them.
+- **[Compare builds](#compare-builds):** pin up to three builds and see their stats and pieces side by side
+  with what the hero wears now.
 - **[Craft missing piece](#craft-missing-piece):** works out the one piece you would need to
   craft to reach a build your gear can't.
 - **[Gear](#gear):** browse, filter, edit, reforge and lock every piece you own.
@@ -171,6 +173,28 @@ Clicking a build shows its stats against the hero's current ones and its six pie
 - **Equip** puts the build on the hero in Heirloom, taking pieces from other heroes if needed.
 - **Save** keeps it as a saved build for the hero.
 - **Lock** and unlock its pieces.
+
+### Compare builds
+
+Pin builds you are choosing between and look at them next to each other.
+
+<img src="docs/screenshots/compare-stats.png" alt="Three pinned builds compared stat by stat" width="760">
+
+- **Pin:** the pin button at the top right of the Selected build panel keeps that build aside. Up to three can
+  be pinned, and pinned builds carry a pin mark in the results.
+- **Compare:** the button beside the column switcher opens the comparison, with what the hero wears now in the
+  first column.
+- **Stats, ratings and damage:** green is better than now, red is worse, and the best of the pinned builds is
+  highlighted in each row.
+- **Gear:** the six pieces of each build, slot by slot. Pieces the hero already wears are faded, so the ones
+  that would change stand out.
+- **Select** puts a build back in the Selected build panel to equip, save or lock. The crossed-out pin takes it
+  out of the comparison.
+
+<img src="docs/screenshots/compare-gear.png" alt="The pieces of three pinned builds side by side" width="760">
+
+Pins stay through new searches, so builds found with different filters can be compared. They clear when you
+pick another hero.
 
 ### Craft missing piece
 
