@@ -1,6 +1,8 @@
 import { Download, FileDown, FileUp, FilePlus2, RefreshCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { EngineStatus, FileResult, ImporterStatus } from "../../shared/api";
+import { importChanges, type ImportChanges } from "../importer/changes";
+import { ChangesSummary } from "../importer/ChangesSummary";
 import { convertScan, type Scan } from "../importer/convert";
 import { mergeGear, mergeHeroes, type HeroFilter, type MergeResult } from "../importer/merge";
 import { engine } from "../optimizer/engine";
@@ -10,6 +12,7 @@ import { Toast } from "../shared/Toast";
 
 const ENHANCE_LIMIT = "heirloom.import.enhanceLimit";
 const HERO_FILTER = "heirloom.import.heroFilter";
+const LAST_CHANGES = "heirloom.import.changes";
 const HERO_FILTERS: { value: HeroFilter; label: string }[] = [
   { value: "existing", label: "Only heroes I already have here" },
   { value: "sixstar", label: "Every 6★ hero" },
@@ -45,6 +48,14 @@ export function Import({ engineStatus }: { engineStatus: EngineStatus }) {
   const [scan, setScan] = useState<Scan | null>(null);
   const [result, setResult] = useState<(Partial<MergeResult> & { items: number; savedTo?: string; saveProblem?: string }) | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // What the last import changed, kept between sessions
+  const [changes, setChanges] = useState<ImportChanges | null>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(LAST_CHANGES) ?? "null");
+    } catch {
+      return null;
+    }
+  });
   const [fileNote, setFileNote] = useState<string | null>(null);
   const [fileProblem, setFileProblem] = useState<string | null>(null);
 
@@ -81,9 +92,18 @@ export function Import({ engineStatus }: { engineStatus: EngineStatus }) {
     setProblem(null);
     try {
       const { gameData } = await window.heirloom.data.load();
+      const before = { items: await engine.items(), heroes: await engine.heroes(true) };
       const items = await mergeGear(scan, enhanceLimit);
       const heroes = withHeroes ? await mergeHeroes(scan, heroFilter, gameData) : {};
       await window.heirloom.data.save();
+      // Working out what changed is an extra: a problem with it must not make a finished merge look failed
+      try {
+        const found = importChanges(before, { items: await engine.items(), heroes: await engine.heroes(true) }, Date.now());
+        setChanges(found);
+        localStorage.setItem(LAST_CHANGES, JSON.stringify(found));
+      } catch {
+        setChanges(null);
+      }
       await window.heirloom.importer.clear();
       // The merge itself is done and saved; a save file that can't be written is only reported
       const copy: { savedTo?: string; saveProblem?: string } = {};
@@ -232,6 +252,7 @@ export function Import({ engineStatus }: { engineStatus: EngineStatus }) {
             )}
           </div>
         )}
+        {changes && !busy && !scan && <ChangesSummary changes={changes} />}
       </section>
 
       <section className="setting-group" aria-labelledby="files-heading">

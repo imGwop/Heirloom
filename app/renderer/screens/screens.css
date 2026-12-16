@@ -1086,3 +1086,45 @@
   color: var(--amber);
   font-weight: 500;
 }
+
+/* ---- Import: what the last import changed */
+.change-group summary {
+  cursor: pointer;
+  width: fit-content;
+  border-radius: 4px;
+}
+.change-group summary:hover {
+  color: var(--text);
+}
+.change-group ul {
+  display: grid;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 6px 0 4px;
+  padding: 0 0 0 16px;
+  list-style: none;
+}
+.change-piece {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.change-level {
+  min-width: 3ch;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.change-main {
+  min-width: 15ch;
+}
+.change-score {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.change-hero {
+  min-width: 24ch;
+}
