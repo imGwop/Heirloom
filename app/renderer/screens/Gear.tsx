@@ -1,6 +1,7 @@
 import { Copy, Hammer, Lock, LockOpen, Pencil, Plus, Search, Trash2, UserMinus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { EngineStatus } from "../../shared/api";
+import { BETTER_SPARES_NEEDED, surplusSpares } from "../gear/cleanup";
 import { GearDialog, type GearDialogMode } from "../gear/GearDialog";
 import { canReforge, ENHANCE_FILTERS, GEAR_STATS, LEVEL_FILTERS, matchesGear, noGearFilters, SETS, SHORT_STAT, SLOTS, STAT_COLUMNS, type GearFilters } from "../gear/logic";
 import { ItemCard } from "../optimizer/BuildPanel";
@@ -26,7 +27,9 @@ export function Gear({ engineStatus }: { engineStatus: EngineStatus }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const shown = useMemo(() => roster.items.filter((item) => matchesGear(item, filters)), [roster.items, filters]);
+  // Cleanup advice: the spares least worth keeping
+  const surplus = useMemo(() => surplusSpares(roster.items, roster.heroes), [roster.items, roster.heroes]);
+  const shown = useMemo(() => roster.items.filter((item) => matchesGear(item, filters, surplus)), [roster.items, filters, surplus]);
   const chosen = useMemo(() => roster.items.filter((item) => selected.has(item.id)), [roster.items, selected]);
   const one = chosen.length === 1 ? chosen[0] : null;
   const focus = roster.items.find((item) => item.id === anchor) ?? one;
@@ -274,13 +277,13 @@ export function Gear({ engineStatus }: { engineStatus: EngineStatus }) {
                 ))}
               </select>
             </label>
-            <label title="Show only equipped, unequipped, locked or duplicate gear">
+            <label title={`Show only equipped, unequipped or locked gear. Surplus spares are cleanup candidates: finished pieces nobody wears, not locked and in no saved build, where at least ${BETTER_SPARES_NEEDED} other unworn pieces of the same type, set and main stat are better by gear score, damage, support, combat and speed alike.`}>
               <select className="select" aria-label="Show" value={filters.status ?? ""} onChange={(event) => setFilters((current) => ({ ...current, status: (event.target.value || null) as GearFilters["status"] }))}>
                 <option value="">All gear</option>
                 <option value="equipped">Equipped</option>
                 <option value="unequipped">Not equipped</option>
                 <option value="locked">Locked</option>
-                <option value="duplicates">Duplicates</option>
+                <option value="surplus">Surplus spares ({surplus.size.toLocaleString()})</option>
               </select>
             </label>
             <label title="Pieces that could gain this substat from a modification gem">
@@ -325,6 +328,11 @@ export function Gear({ engineStatus }: { engineStatus: EngineStatus }) {
               <ItemCard item={focus} slot={focus.gear} reforged={false} heroes={roster.heroes} game={roster.game} heroId="" />
               {focus.name && focus.name !== "Unknown" && <p className="muted">{focus.name}</p>}
               {canReforge(focus) && <p className="muted">Reforged to level 90, this piece scores {focus.reforgedWss}.</p>}
+              {surplus.has(focus.id) && (
+                <p className="cleanup-note">
+                  Surplus: of your {surplus.get(focus.id)!.spares} unworn pieces of this type, set and main stat, at least {surplus.get(focus.id)!.better} are better whether you go by gear score, damage, support, combat or speed. A candidate to sell or extract.
+                </p>
+              )}
               <p className="muted">Ctrl-click or Shift-click to select several pieces. Double-click a piece to edit it.</p>
             </>
           ) : (

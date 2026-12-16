@@ -1133,3 +1133,10 @@
 .change-hero {
   min-width: 24ch;
 }
+
+/* ---- Gear: cleanup advice on the selected piece */
+.side-panel .cleanup-note {
+  margin: 0;
+  color: var(--amber);
+  line-height: 1.45;
+}

@@ -254,7 +254,7 @@ The bar above the table searches, filters and changes gear:
 - **Search** takes any mix of slot, set, stat, hero, rank, +enhance or level, such as `speed boots +15` or
   `hp% 85 unequipped`. Every word has to match.
 - **Filters** narrow by type, set, main stat and substats, level, enhance, equipped or locked state,
-  duplicates, and pieces that could gain a substat from a modification gem.
+  and pieces that could gain a substat from a modification gem.
 - **Add, Edit, Duplicate, Remove** change pieces by hand; **Reforge** turns level 85 gear at +15 into its
   level 90 version.
 - **Unequip, Lock, Unlock** work on everything selected. Ctrl-click or Shift-click selects several pieces;

@@ -35,14 +35,15 @@ export interface GearFilters {
   level: (typeof LEVEL_FILTERS)[number] | null;
   /** Start of an enhance bracket: 0 means +0 to +2, 3 means +3 to +5, and so on. */
   enhance: number | null;
-  status: "equipped" | "unequipped" | "duplicates" | "locked" | null;
+  /** "surplus" is the cleanup advice: the spares least worth keeping (gear/cleanup.ts). */
+  status: "equipped" | "unequipped" | "locked" | "surplus" | null;
   /** Only pieces that could gain this substat from a modification gem. */
   modTo: string | null;
 }
 
 export const noGearFilters = (): GearFilters => ({ search: "", slot: null, set: null, main: null, substats: [], level: null, enhance: null, status: null, modTo: null });
 
-export function matchesGear(item: Item, filters: GearFilters): boolean {
+export function matchesGear(item: Item, filters: GearFilters, surplus?: { has(id: string): boolean }): boolean {
   if (filters.slot && item.gear !== filters.slot) return false;
   if (filters.set && item.set !== filters.set) return false;
   if (filters.main && item.main?.type !== filters.main) return false;
@@ -54,7 +55,7 @@ export function matchesGear(item: Item, filters: GearFilters): boolean {
   if (filters.status === "equipped" && !item.equippedById) return false;
   if (filters.status === "unequipped" && item.equippedById) return false;
   if (filters.status === "locked" && !item.locked) return false;
-  if (filters.status === "duplicates" && !String(item.duplicateId ?? "").startsWith("DUPLICATE")) return false;
+  if (filters.status === "surplus" && !surplus?.has(item.id)) return false;
   if (filters.modTo && !String(item.allowedMods ?? "").includes(`|${filters.modTo}|`)) return false;
   if (filters.search && !matchesSearch(item, filters.search)) return false;
   return true;
