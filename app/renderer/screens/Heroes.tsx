@@ -4,7 +4,7 @@ import { DEFAULT_SETTINGS, RTA_EVENT, RTA_LEAGUES, type EngineStatus, type GameD
 import { bonusRequest, imprintChoices, skillOptionsRequest, type BonusForm } from "../heroes/bonus";
 import { BonusDialog } from "../heroes/BonusDialog";
 import { recordEquip, setLastEquip, undoSteps, useLastEquip } from "../heroes/equipUndo";
-import { checkTargets, type TargetCheck } from "../heroes/targets";
+import { checkTargets, heroTargets, type TargetCheck, type TargetKey } from "../heroes/targets";
 import { TargetsDialog } from "../heroes/TargetsDialog";
 import { describeWork, gearWorkByHero, type GearWork } from "../gear/todo";
 import { buildKey as gearKey, ItemCard } from "../optimizer/BuildPanel";
@@ -39,12 +39,12 @@ function WorkMarks({ work, targets }: { work: GearWork | undefined; targets: Tar
     <span className="work-marks" title={[describeWork(work), short > 0 ? `${short} stat ${short === 1 ? "target" : "targets"} short` : ""].filter(Boolean).join(". ")}>
       {short > 0 && (
         <span>
-          <Target size={12} aria-label="Stat targets short" /> {short}
+          <Target size={11} aria-label={`${short} stat ${short === 1 ? "target" : "targets"} short`} />
         </span>
       )}
       {!!work && work.reforge > 0 && (
         <span>
-          <Hammer size={12} aria-label="To reforge" /> {work.reforge}
+          <Hammer size={11} aria-label="To reforge" /> {work.reforge}
         </span>
       )}
       {!!work && work.enhance > 0 && (
@@ -153,11 +153,33 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
       { key: "element", label: "elem", name: "Element", align: "center", width: 44, value: (entry) => ELEMENTS.indexOf(entry.attribute), render: (entry) => <ElementIcon attribute={entry.attribute} size={16} /> },
       { key: "role", label: "class", name: "Class", align: "center", width: 44, value: (entry) => ROLES.indexOf(entry.role), render: (entry) => <ClassIcon role={entry.role} size={16} /> },
       { key: "sets", label: "sets", align: "left", size: (entry) => setsOfGear(entry).length, render: (entry) => <SetIcons sets={setsOfGear(entry)} /> },
-      ...RATING_COLUMNS.map<TableColumn<Hero>>((column) => ({ key: column.key, label: column.label, name: column.name, value: (entry) => Number(entry[column.key]) || 0 })),
+      ...RATING_COLUMNS.map<TableColumn<Hero>>((column) => ({
+        key: column.key,
+        label: column.label,
+        name: column.name,
+        value: (entry) => Number(entry[column.key]) || 0,
+        // A stat below the hero's target for it stands out, so the list shows which stat is short
+        render: (entry) => {
+          const have = Number(entry[column.key]) || 0;
+          const want = heroTargets(entry)[column.key as TargetKey];
+          return want !== undefined && have < want ? (
+            <span className="short-stat" title={`Below the target of ${want.toLocaleString()}`}>
+              {have}
+            </span>
+          ) : (
+            have
+          );
+        },
+      })),
       {
         key: "work",
         label: "to do",
-        name: "Stat targets the hero's gear falls short of (target), and equipped gear still to reforge (hammer) or enhance to +15 (arrows) in the game",
+        name: "A target mark when the hero's gear falls short of a stat target, and equipped gear still to reforge (hammer) or enhance to +15 (arrows) in the game",
+        // Roughly how wide the marks are, so the column is sized for the row with the most of them
+        size: (entry) => {
+          const work = gearWork.get(entry.id);
+          return (checkTargets(entry).some((check) => !check.met) ? 2 : 0) + (work?.reforge ? 3 + String(work.reforge).length : 0) + (work?.enhance ? 3 + String(work.enhance).length : 0);
+        },
         value: (entry) => {
           const work = gearWork.get(entry.id);
           return (work ? work.reforge + work.enhance : 0) + checkTargets(entry).filter((check) => !check.met).length;

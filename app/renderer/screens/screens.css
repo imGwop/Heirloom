@@ -1119,14 +1119,17 @@
 /* ---- Heroes: equipped gear still to reforge or enhance in the game */
 .work-marks {
   display: inline-flex;
-  gap: 8px;
+  gap: 3px;
   color: var(--amber);
   font-variant-numeric: tabular-nums;
+}
+.data-table .short-stat {
+  color: var(--amber);
 }
 .work-marks > span {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 1px;
 }
 .targets-block {
   display: grid;
