@@ -8,6 +8,7 @@ import { BonusDialog } from "../heroes/BonusDialog";
 import { BuildPanel, buildKey } from "../optimizer/BuildPanel";
 import { CompareDialog, MAX_PINS, savedPin, type Pin } from "../optimizer/CompareDialog";
 import { engine, type HeroDetail } from "../optimizer/engine";
+import { recordEquip, setLastEquip, undoSteps, useLastEquip } from "../heroes/equipUndo";
 import { buildRequest, craftPermutations, defaultFilters, filterItems, filtersFromSaved, permutations, toParams, type Filters } from "../optimizer/filters";
 import { FilterStrip } from "../optimizer/FilterStrip";
 import { useHeroLibrary } from "../optimizer/HeroLibrary";
@@ -417,10 +418,35 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
   const equip = () =>
     act(`Equipped on ${detail?.hero.name}`, async (row, hero) => {
       // Of a build with a piece still to craft, only the owned pieces are equipped and it isn't saved
-      await engine.equip(hero.id, row.items.filter((id) => !isCraftedId(id)), reforged);
+      const owned = row.items.filter((id) => !isCraftedId(id));
+      const record = recordEquip(items, hero.id, hero.name, owned);
+      await engine.equip(hero.id, owned, reforged);
+      setLastEquip(record);
       // An equipped build is also kept in the hero's saved builds, as the old app did
       if (!row.craft) await markSaved(row, hero);
     });
+  const lastEquip = useLastEquip();
+  /** Puts the gear back as it was before the last equip. The build the equip saved stays saved. */
+  const undoEquip = async () => {
+    if (!lastEquip) return;
+    const steps = undoSteps(lastEquip, items);
+    setLastEquip(null);
+    setNotice(null);
+    if (!steps) return setProblem("Gear has changed since that equip, so it can't be undone.");
+    setBusy(true);
+    try {
+      if (steps.unequip.length > 0) await engine.unequip(steps.unequip);
+      for (const { heroId: wearer, ids } of steps.equip) await engine.equip(wearer, ids, reforged);
+      if (steps.lock.length > 0) await engine.lock(steps.lock);
+      await refreshAfterChange();
+      if (heroId) setDetail(await engine.hero(heroId, reforged));
+      setNotice(`Gear put back as it was before equipping ${lastEquip.heroName}`);
+    } catch (error) {
+      setProblem(message(error));
+    } finally {
+      setBusy(false);
+    }
+  };
   const save = () => act("Build saved", markSaved);
   const lock = (locking: boolean) => act(locking ? "Gear locked" : "Gear unlocked", (row) => {
       const owned = row.items.filter((id) => !isCraftedId(id));
@@ -512,6 +538,7 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
         <Toast
           problem={problem}
           notice={notice}
+          action={lastEquip && notice?.startsWith("Equipped on") ? { label: "Undo", title: "Put the gear back as it was before this equip", run: () => void undoEquip() } : null}
           onDismiss={() => {
             setProblem(null);
             setNotice(null);

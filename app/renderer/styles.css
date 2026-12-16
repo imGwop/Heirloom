@@ -392,6 +392,13 @@ h2 {
   color: var(--text-3);
   cursor: pointer;
 }
+.toast .toast-action {
+  width: auto;
+  padding: 0 8px;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+}
 .toast button:hover {
   background: var(--hover);
   color: var(--text);
