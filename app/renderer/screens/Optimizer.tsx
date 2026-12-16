@@ -6,7 +6,7 @@ import { seedRoster } from "../shared/useRoster";
 import { bonusRequest, skillOptionsRequest, type BonusForm } from "../heroes/bonus";
 import { BonusDialog } from "../heroes/BonusDialog";
 import { BuildPanel, buildKey } from "../optimizer/BuildPanel";
-import { CompareDialog, MAX_PINS, type Pin } from "../optimizer/CompareDialog";
+import { CompareDialog, MAX_PINS, savedPin, type Pin } from "../optimizer/CompareDialog";
 import { engine, type HeroDetail } from "../optimizer/engine";
 import { buildRequest, craftPermutations, defaultFilters, filterItems, filtersFromSaved, permutations, toParams, type Filters } from "../optimizer/filters";
 import { FilterStrip } from "../optimizer/FilterStrip";
@@ -452,6 +452,7 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
 
   const save_ = load.result.save;
   const hero = detail && detail.hero.id === heroId ? detail.hero : null;
+  const savedBuilds = hero?.builds ?? [];
   const running = search.phase === "running";
 
   let status = "";
@@ -531,7 +532,7 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
                 </label>
               ))}
             </div>
-            <button type="button" className="ghost-button compare-open" disabled={pins.length === 0} title={pins.length === 0 ? "Pin builds with the pin button on the Selected build panel, then compare them here" : "See the pinned builds side by side, with what the hero wears now"} onClick={() => setCompareOpen(true)}>
+            <button type="button" className="ghost-button compare-open" disabled={pins.length === 0 && savedBuilds.length === 0} title={pins.length > 0 ? "See the pinned builds side by side, with what the hero wears now" : savedBuilds.length > 0 ? "Compare this hero's saved builds with what they wear now. Pin builds from a search to add them." : "Pin builds with the pin button on the Selected build panel, then compare them here"} onClick={() => setCompareOpen(true)}>
               <Columns3 size={14} aria-hidden="true" /> Compare{pins.length > 0 && <span className="count">{pins.length}</span>}
             </button>
           </div>
@@ -540,17 +541,19 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
         {hero && <BuildPanel hero={hero} row={selected} itemsById={itemsById} heroes={heroes} game={game} reforged={reforged} busy={busy} onEquip={() => void equip()} onSave={() => void save()} onLock={(locking) => void lock(locking)} pinned={selectedPinned} pinBlocked={pins.length >= MAX_PINS ? `${MAX_PINS} builds are pinned already. Unpin one first.` : null} onPin={togglePin} />}
       </div>
       {bonusOpen && hero && game && <BonusDialog hero={hero} game={game} onSave={(form) => void saveBonusStats(form)} onClose={() => setBonusOpen(false)} />}
-      {compareOpen && hero && game && pins.length > 0 && (
+      {compareOpen && hero && game && (pins.length > 0 || savedBuilds.length > 0) && (
         <CompareDialog
           hero={hero}
           pins={pins}
+          saved={savedBuilds}
+          onAdd={(build) => setPins((list) => (list.length >= MAX_PINS ? list : [...list, savedPin(build, reforged)]))}
           itemsById={itemsById}
           heroes={heroes}
           game={game}
           reforged={reforged}
           onUnpin={(pin) => {
-            // With the last build unpinned there is nothing left to compare
-            if (pins.length <= 1) setCompareOpen(false);
+            // With the last build unpinned there is nothing left to compare, unless a saved build could be added
+            if (pins.length <= 1 && savedBuilds.length === 0) setCompareOpen(false);
             setPins((list) => list.filter((entry) => entry.key !== pin.key));
           }}
           onUse={(pin) => {

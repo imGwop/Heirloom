@@ -1473,6 +1473,21 @@
 .compare-head .hint {
   font-size: 12.5px;
 }
+.compare-head h2 {
+  flex: 1;
+  min-width: 0;
+}
+.compare-add {
+  width: 168px;
+  height: 28px;
+  margin-right: 6px;
+}
+.compare-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .compare-scroll {
   overflow: auto;
   padding: 0 20px 18px;

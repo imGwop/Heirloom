@@ -1,10 +1,11 @@
-import { Bookmark, Check, ChevronsUp, Gem, Hammer, Lock, LockOpen, Pencil, Plus, Search, SlidersHorizontal, Swords, Trash2, UserMinus, WandSparkles } from "lucide-react";
+import { Bookmark, Check, ChevronsUp, Columns3, Gem, Hammer, Lock, LockOpen, Pencil, Plus, Search, SlidersHorizontal, Swords, Trash2, UserMinus, WandSparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_SETTINGS, RTA_EVENT, RTA_LEAGUES, type EngineStatus, type GameData, type RtaRanking } from "../../shared/api";
 import { bonusRequest, imprintChoices, skillOptionsRequest, type BonusForm } from "../heroes/bonus";
 import { BonusDialog } from "../heroes/BonusDialog";
 import { describeWork, gearWorkByHero, type GearWork } from "../gear/todo";
-import { ItemCard } from "../optimizer/BuildPanel";
+import { buildKey as gearKey, ItemCard } from "../optimizer/BuildPanel";
+import { CompareDialog, MAX_PINS, savedPin } from "../optimizer/CompareDialog";
 import { Popover, Toggle } from "../optimizer/controls";
 import { engine } from "../optimizer/engine";
 import { ClassIcon, ElementIcon, Portrait, SetIcon } from "../optimizer/icons";
@@ -69,6 +70,8 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
   const [loadedBuilds, setLoadedBuilds] = useState<{ heroId: string; builds: SavedBuild[] } | null>(null);
   const [buildId, setBuildId] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
+  // The saved builds being compared, by key, while the comparison is open
+  const [comparing, setComparing] = useState<string[] | null>(null);
   const [dialog, setDialog] = useState<"bonus" | "mods" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -324,6 +327,7 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
             rowHeight={32}
             initialSort={{ key: "name", order: "asc" }}
             sortTo={sortTo}
+            remember="heirloom.heroes.sort"
             empty={count === 0 ? "No heroes yet. Import them from the game, or add one." : "No hero matches."}
           />
           <section className="builds" aria-label="Saved builds">
@@ -352,6 +356,15 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                 </form>
               ) : (
                 <>
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={builds.length === 0}
+                    title="See saved builds side by side, with what the hero wears now"
+                    onClick={() => setComparing([...(build ? [build] : []), ...builds.filter((entry) => entry !== build)].map(gearKey).filter((key, at, keys) => keys.indexOf(key) === at).slice(0, MAX_PINS))}
+                  >
+                    <Columns3 size={14} aria-hidden="true" /> Compare
+                  </button>
                   <button
                     type="button"
                     className="button"
@@ -464,6 +477,27 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
         </aside>
       </div>
 
+      {comparing && hero && (
+        <CompareDialog
+          hero={hero}
+          pins={comparing.flatMap((key) => builds.filter((entry) => gearKey(entry) === key).slice(0, 1)).map((entry) => savedPin(entry, reforged))}
+          saved={builds}
+          itemsById={itemsById}
+          heroes={roster.heroes}
+          game={game}
+          reforged={reforged}
+          useTitle="Pick this build in the saved builds list, where it can be equipped, renamed or removed"
+          onAdd={(entry) => setComparing((keys) => keys && (keys.length >= MAX_PINS ? keys : [...keys, gearKey(entry)]))}
+          onUnpin={(pin) => setComparing((keys) => keys && keys.filter((key) => key !== pin.key))}
+          onUse={(pin) => {
+            const picked = builds.find((entry) => gearKey(entry) === pin.key);
+            setBuildId(picked ? buildKey(picked) : null);
+            setRenaming(null);
+            setComparing(null);
+          }}
+          onClose={() => setComparing(null)}
+        />
+      )}
       {dialog === "bonus" && hero && (
         <BonusDialog
           hero={hero}
