@@ -1,0 +1,55 @@
+# Builds the Windows installer: bun run installer
+appId: com.heirloom.app
+productName: Heirloom
+copyright: Heirloom
+directories:
+  output: release
+
+# Where the installed app looks for newer versions (bun run release uploads them there)
+publish:
+  provider: github
+  owner: imGwop
+  repo: Heirloom
+
+# Use the Electron already in node_modules rather than downloading it again
+electronDist: node_modules/electron/dist
+electronLanguages: [en-US]
+npmRebuild: false
+# Smaller download, slower build
+compression: maximum
+afterPack: build/after-pack.cjs
+
+# The main process and the interface are each bundled into dist, so nothing from node_modules ships
+files:
+  - dist/**
+  - package.json
+  - "!node_modules"
+
+extraResources:
+  # Built by cargo from optimizer/ (bun run build:engine)
+  - from: optimizer/target/release/heirloom-engine.exe
+    to: engine/heirloom-engine.exe
+  - from: importer
+    to: importer
+    filter: ["**/*", "!**/__pycache__/**", "!python.ts"]
+  - from: shop
+    to: shop
+    filter: ["**/*", "!**/__pycache__/**"]
+  - from: app/seed
+    to: seed
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: Heirloom-Setup-${version}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Heirloom
+  # A reinstall or update leaves the player's saves and settings alone
+  deleteAppDataOnUninstall: false

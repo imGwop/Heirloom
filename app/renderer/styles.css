@@ -1,0 +1,443 @@
+@font-face {
+  font-family: "Geist";
+  src: url(./fonts/Geist-Variable.woff2) format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url(./fonts/GeistMono-Variable.woff2) format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+/* Tokens. Dark is the look carried over from the old app; light mirrors it step for step.
+   The window follows the player's theme choice, so prefers-color-scheme is the only switch needed. */
+:root {
+  color-scheme: dark;
+  --page: #15171a;
+  --panel: #181a1d;
+  --surface: #1b1e22;
+  --raised: #1f2226;
+  --control: #22262b;
+  --hover: #262a30;
+  --border: #2b2f35;
+  --border-strong: #3a3f46;
+  --text: #e6e7e9;
+  --text-2: #9aa0a8;
+  --text-3: #8b9199;
+  --accent: #f84c48;
+  --accent-soft: #f84c481f;
+  --accent-text: #ff8a87;
+  --on-accent: #ffffff;
+  --green: #00be9b;
+  --amber: #e0a23a;
+  --focus: #f84c4899;
+  --sidebar: 60px;
+  --mono: "Geist Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --page: #f5f6f7;
+    --panel: #ffffff;
+    --surface: #eceef0;
+    --raised: #ffffff;
+    --control: #ffffff;
+    --hover: #e1e4e8;
+    --border: #d8dce1;
+    --border-strong: #b9c0c8;
+    --text: #1a1d21;
+    --text-2: #474d56;
+    --text-3: #59606a;
+    --accent: #d6322e;
+    --accent-soft: #d6322e1a;
+    --accent-text: #b72521;
+    --green: #008a70;
+    --amber: #a86a00;
+    --focus: #d6322e99;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.45 Geist, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+::selection {
+  background: var(--accent-soft);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 5px;
+  border: 2px solid var(--page);
+}
+/* The square where a horizontal and a vertical scrollbar meet is white unless told otherwise */
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  height: 100%;
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 12px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 14px;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+.nav-button,
+.engine-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.nav-button:hover,
+.engine-badge:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.nav-button[aria-current="page"] {
+  background: var(--hover);
+  color: var(--accent);
+}
+.nav-button[data-dot]::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Name of an icon-only control, shown beside it on hover or keyboard focus */
+[data-side-tip]::after {
+  content: attr(data-side-tip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  translate: -4px -50%;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 12.5px;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px #0000003d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out, translate 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 20;
+}
+[data-side-tip]:hover::after,
+[data-side-tip]:focus-visible::after {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+/* Engine state light */
+.engine-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+[data-state="ready"] .engine-dot {
+  background: var(--green);
+}
+[data-state="starting"] .engine-dot {
+  background: var(--amber);
+  animation: pulse 1.1s ease-in-out infinite alternate;
+}
+[data-state="failed"] .engine-dot {
+  background: var(--accent);
+}
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Screens */
+.screen {
+  min-width: 0;
+  overflow: auto;
+}
+.page {
+  max-width: 720px;
+  padding: 28px 32px 40px;
+}
+h1 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.muted {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.setting-group {
+  margin-top: 28px;
+}
+.setting-group:first-of-type {
+  margin-top: 0;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 52px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row > span:first-child {
+  max-width: 46ch;
+}
+.engine-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.problem {
+  margin: 10px 0 2px;
+  color: var(--accent-text);
+}
+.version {
+  margin: 32px 0 0;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.button {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.button:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--control);
+}
+.segmented label {
+  position: relative;
+  cursor: pointer;
+}
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmented span {
+  display: block;
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: var(--text-2);
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.segmented label:hover span {
+  color: var(--text);
+}
+.segmented input:checked + span {
+  background: var(--hover);
+  color: var(--text);
+  font-weight: 500;
+}
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.screen-layer {
+  display: contents;
+}
+.screen-layer[hidden] {
+  display: none;
+}
+
+/* ---- Toast: a message floating over the bottom of the window, centred on the area right of the sidebar */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: calc(50% + 30px);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: max-content;
+  max-width: min(640px, calc(100vw - 120px));
+  padding: 11px 10px 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+  translate: -50% 0;
+  animation: toast-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.toast[data-kind="problem"] {
+  border-color: var(--accent);
+}
+.toast > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--green);
+}
+.toast[data-kind="problem"] > svg {
+  color: var(--accent-text);
+}
+.toast button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -2px 0 -2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.toast button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: -50% 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* ---- Tooltip: one bubble for the whole app, placed by Tips.tsx */
+.tip {
+  position: fixed;
+  z-index: 300;
+  max-width: 320px;
+  padding: 8px 11px;
+  /* A blank line in the text is a new paragraph */
+  white-space: pre-line;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 17px;
+  pointer-events: none;
+  opacity: 0;
+}
+.tip[data-ready] {
+  opacity: 1;
+  transition: opacity 100ms ease-out;
+}
+/* Anything that explains itself on hover but isn't a control shows it can be asked */
+h2[data-tip],
+h2[title],
+.sub-label[data-tip],
+.sub-label[title],
+.column-label[data-tip],
+.column-label[title],
+.row-label[data-tip],
+.row-label[title] {
+  cursor: help;
+}

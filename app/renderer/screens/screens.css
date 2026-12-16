@@ -1,0 +1,1070 @@
+/* The Gear, Heroes and Import screens. Tokens and base controls come from styles.css and optimizer.css. */
+
+.list-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  height: 100%;
+  min-width: 0;
+}
+/* Headers, filters and side panels shrink with the window by the same amount as the Optimizer (shared/fit.ts).
+   Tables don't: they keep their text size and show more or fewer rows instead. */
+.list-bar,
+.gear-filters,
+.side-panel,
+.builds-head,
+.page {
+  zoom: var(--fit, 1);
+}
+/* Settings: searches on the left, everything else on the right; one column when the window is narrow */
+.settings-page {
+  max-width: 1480px;
+}
+.settings-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 656px));
+  gap: 0 56px;
+  align-items: start;
+}
+.settings-columns > div > .setting-group:first-child {
+  margin-top: 0;
+}
+.release-notes {
+  display: grid;
+  gap: 12px;
+  max-height: 220px;
+  padding: 12px 0;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border);
+}
+.release-notes h3 {
+  margin: 0 0 4px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.release-notes ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 940px) {
+  .settings-columns {
+    grid-template-columns: minmax(0, 656px);
+    gap: 28px 0;
+  }
+}
+.list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.list-bar h1 {
+  margin: 0;
+  font-size: 17px;
+}
+.list-count {
+  display: inline-grid;
+  color: var(--text-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* The count and an invisible copy of its longest form share one cell, so the width never changes */
+.list-count > span {
+  grid-area: 1 / 1;
+}
+.list-count .sizer {
+  visibility: hidden;
+}
+.bar-space {
+  flex: 1;
+}
+.bar-rule {
+  align-self: stretch;
+  width: 1px;
+  margin: 4px 4px;
+  background: var(--border);
+}
+.list-bar .button {
+  height: 30px;
+  white-space: nowrap;
+}
+.button[data-danger] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: clamp(150px, 15vw, 220px);
+  height: 30px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text-3);
+}
+/* Room for the example text in the Gear search box */
+.search-field.wide {
+  width: clamp(230px, 20vw, 290px);
+}
+.search-field:focus-within {
+  border-color: var(--focus);
+}
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+}
+
+.gear-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  border-bottom: 1px solid var(--border);
+  background: var(--border);
+}
+.gear-filter {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 12px 11px;
+  background: var(--panel);
+}
+/* The dropdowns are the one group that can shrink, so it starts narrow and takes whatever the others leave:
+   all five groups then share one row down to a window about 1,420px wide */
+.gear-filter.more {
+  flex: 3 1 258px;
+}
+.gear-filter h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 18px;
+  margin: 0;
+  white-space: nowrap;
+}
+.gear-filter h2 .ghost-button {
+  height: 20px;
+  padding: 0 4px;
+  font-size: 11.5px;
+}
+.gear-filter h2 .ghost-button:disabled {
+  visibility: hidden;
+}
+.icon-toggles,
+.chip-toggles {
+  display: grid;
+  gap: 2px;
+  justify-content: start;
+}
+/* In a bar (Heroes) the icons sit in one line; in the Gear filters each group is a small grid of two rows */
+.list-bar .icon-toggles {
+  display: flex;
+}
+.list-bar .icon-toggles button {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 3px;
+}
+.list-bar .rta-order {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.list-bar .rta-order.divided,
+.list-bar .icon-toggles.divided {
+  margin-left: -2px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+.icon-toggles.type {
+  grid-template-columns: repeat(3, 30px);
+}
+.icon-toggles.sets {
+  grid-template-columns: repeat(12, 30px);
+}
+.chip-toggles {
+  grid-template-columns: repeat(6, 42px);
+}
+.icon-toggles button,
+.chip-toggles button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+.chip-toggles button {
+  border-color: var(--border);
+  background: var(--control);
+}
+.icon-toggles button:hover,
+.chip-toggles button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.icon-toggles button[aria-pressed="true"],
+.chip-toggles button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.select-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(112px, 200px));
+  gap: 2px 8px;
+}
+.select-grid label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 28px;
+}
+.select-grid .select {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  font-size: 12.5px;
+}
+/* A narrower window: tighter buttons and padding keep the five groups on one row down to about 1,290px */
+@media (max-width: 1480px) {
+  .gear-filter {
+    padding-inline: 9px;
+  }
+  .gear-filter.more {
+    flex-basis: 240px;
+  }
+  .icon-toggles.type {
+    grid-template-columns: repeat(3, 27px);
+  }
+  .icon-toggles.sets {
+    grid-template-columns: repeat(12, 27px);
+  }
+  .chip-toggles {
+    grid-template-columns: repeat(6, 38px);
+  }
+  .gear-filters .icon-toggles button,
+  .gear-filters .chip-toggles button {
+    min-width: 26px;
+    padding: 0 2px;
+  }
+  .select-grid {
+    grid-template-columns: repeat(2, minmax(108px, 200px));
+    column-gap: 6px;
+  }
+}
+
+.list-alerts {
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--accent-text);
+}
+.list-alerts p {
+  margin: 0;
+}
+.list-alerts .good {
+  color: var(--green);
+}
+.list-body {
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+/* ---- Sortable table */
+.data-table {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  outline: 0;
+}
+.data-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 12px var(--mono);
+  white-space: nowrap;
+}
+.data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 30px;
+  padding: 0 5px;
+  border-bottom: 1px solid var(--border);
+  background: var(--page);
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.data-table th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* The sort arrow sits in the gap beside the label, so sorting a column never changes its width */
+.data-table th button {
+  position: relative;
+}
+.data-table th button svg {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1px);
+  translate: 0 -50%;
+}
+.data-table th[data-align="left"] button svg,
+.data-table th:first-child button svg {
+  right: auto;
+  left: calc(100% + 1px);
+}
+.data-table th button:hover,
+.data-table th[aria-sort] {
+  color: var(--text);
+}
+.data-table td {
+  height: var(--row-height);
+  padding: 0 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  color: var(--text-2);
+}
+/* Holds each column at the width of its widest cell; takes no height */
+.data-table .sizer-row td {
+  height: 0;
+  padding-block: 0;
+  border: 0;
+}
+.data-table .sizer-row div {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.data-table [data-align="left"] {
+  text-align: left;
+}
+.data-table [data-align="right"] {
+  text-align: right;
+}
+.data-table [data-align="center"] {
+  text-align: center;
+}
+.data-table td[data-align="left"] {
+  font-family: "Geist", sans-serif;
+}
+.data-table td .game-icon,
+.data-table td svg {
+  vertical-align: middle;
+}
+.data-table tbody tr {
+  cursor: default;
+}
+.data-table tbody tr:hover td {
+  box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--text) 5%, transparent);
+}
+.data-table tbody tr[aria-selected="true"] td {
+  box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--text) 11%, transparent);
+  color: var(--text);
+}
+.data-table tbody tr[aria-selected="true"] td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 99px color-mix(in srgb, var(--text) 11%, transparent);
+}
+.data-table:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+.stat-value {
+  color: var(--text);
+  font-weight: 600;
+}
+[data-score="high"] {
+  color: var(--green);
+  font-weight: 600;
+}
+[data-score="mid"] {
+  color: var(--text);
+}
+[data-score="low"] {
+  color: var(--text-3);
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: clamp(370px, 27vw, 420px);
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+  border-left: 1px solid var(--border);
+  background: var(--panel);
+}
+.side-panel.narrow {
+  width: clamp(250px, 19vw, 310px);
+}
+.side-panel h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.side-panel .muted {
+  font-size: 12px;
+  line-height: 1.45;
+}
+/* One card with the whole panel to itself: larger type and room between the lines */
+.side-panel.narrow .item-card {
+  gap: 6px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.side-panel.narrow .item-head {
+  height: 24px;
+  gap: 7px;
+}
+.side-panel.narrow .item-enhance,
+.side-panel.narrow .item-main {
+  font-size: 15px;
+}
+.side-panel.narrow .item-main {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.side-panel.narrow .item-subs {
+  gap: 2px;
+}
+.side-panel.narrow .item-subs dd {
+  font-size: 13px;
+}
+.side-panel.narrow .item-foot {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.side-panel.narrow .item-score {
+  font-size: 13px;
+}
+
+/* ---- Form dialogs */
+.form-dialog {
+  width: min(560px, calc(100vw - 48px));
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+.form-dialog.wide {
+  width: min(760px, calc(100vw - 48px));
+}
+.form-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.form-dialog form {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.form-dialog h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+.form-dialog h3 {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+.form-grid label {
+  display: grid;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.form-grid .wide {
+  grid-column: 1 / -1;
+}
+.form-grid .field {
+  display: grid;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+/* The artifact list: a button that looks like the other fields, opening a searchable list */
+.artifact-picker .popover-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.artifact-picker .popover-button:hover,
+.artifact-picker[data-open] .popover-button {
+  border-color: var(--border-strong);
+}
+.artifact-picker .popover-button > svg {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-3);
+}
+.artifact-picker .popover-panel {
+  width: 100%;
+}
+.artifact-picker .search-field {
+  /* It is a label inside the form grid, so the grid's own label layout has to be undone */
+  display: flex;
+  gap: 8px;
+  width: auto;
+  margin: 6px;
+  color: var(--text-3);
+}
+.artifact-picker .hero-list {
+  max-height: 264px;
+}
+.artifact-picker .hero-option {
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.artifact-picker .hero-option[data-active] {
+  background: var(--hover);
+}
+.artifact-picker .hero-option[aria-current] {
+  background: var(--accent-soft);
+}
+.form-grid .select,
+.form-grid .text-field {
+  width: 100%;
+  height: 30px;
+}
+.text-field {
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+}
+.text-field:hover {
+  border-color: var(--border-strong);
+}
+.text-field:focus-visible {
+  border-color: var(--focus);
+  outline: 0;
+}
+.stat-form {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 90px auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+.stat-form-row {
+  display: contents;
+}
+.stat-form-label {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.stat-form .select {
+  height: 30px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.check input {
+  accent-color: var(--accent);
+}
+.form-checks {
+  display: flex;
+  gap: 18px;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dialog-actions .button {
+  min-width: 88px;
+  height: 32px;
+}
+.form-dialog .problem {
+  margin: 0;
+}
+
+/* ---- Heroes */
+.list-bar .toggle {
+  gap: 8px;
+  margin-right: 8px;
+}
+.hero-tables {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 230px;
+  min-width: 0;
+  min-height: 0;
+}
+.hero-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+.hero-cell .portrait {
+  border-radius: 50%;
+}
+.set-icons {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+.builds {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+.builds-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.builds-head h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.builds-head .button {
+  height: 28px;
+  white-space: nowrap;
+}
+.rename {
+  display: flex;
+  gap: 8px;
+}
+.rename .text-field {
+  width: 220px;
+  height: 28px;
+}
+.hero-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-head .portrait {
+  border-radius: 50%;
+}
+.hero-head h2 {
+  font-size: 15px;
+}
+.hero-head p {
+  margin: 2px 0 0;
+}
+/* Each button is as wide as its label needs, then they share what is left: equal thirds cut off the longest */
+.panel-actions {
+  display: flex;
+  gap: 8px;
+}
+.panel-actions .button {
+  flex: 1 1 auto;
+  height: 32px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.side-panel .panel-label {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.remove-hero {
+  align-self: flex-start;
+}
+.ghost-button[data-danger] {
+  color: var(--accent-text);
+}
+.add-hero .popover-panel {
+  width: 300px;
+  padding: 8px;
+}
+.add-hero .search-field {
+  width: auto;
+  margin: 0 0 6px;
+}
+.hero-options {
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.bonus-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.form-grid.two {
+  grid-template-columns: 1fr 1fr;
+}
+.bonus-body .form-grid + h3 {
+  margin-top: 18px;
+}
+.skill-hint {
+  margin: 0 0 8px;
+}
+.artifact-gives {
+  align-self: end;
+  margin: 0;
+  padding-bottom: 7px;
+  font-size: 12px;
+}
+.side-panel .item-grid {
+  flex: none;
+  height: 384px;
+  min-height: 0;
+}
+.add-hero .popover-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.add-hero .popover-button:hover {
+  background: var(--hover);
+}
+
+/* ---- Import and Settings */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page .select {
+  width: auto;
+  min-width: 150px;
+  height: 30px;
+}
+.page .button,
+.import-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.page .setting-row > label:first-child,
+.page .setting-row > span:first-child {
+  max-width: 52ch;
+}
+.setting-text {
+  display: grid;
+  gap: 2px;
+}
+.setting-text small {
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.setting-number {
+  width: 120px;
+  font-family: var(--mono);
+  text-align: right;
+}
+.setting-group > .muted {
+  max-width: 68ch;
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+.steps {
+  max-width: 68ch;
+  margin: 12px 0 4px;
+  padding-left: 20px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.engine-state a {
+  color: var(--accent-text);
+}
+/* Missing Npcap: the steps to get it */
+.npcap-guide {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.npcap-guide ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-2);
+}
+.npcap-guide li > .button {
+  margin-right: 10px;
+  text-decoration: none;
+}
+/* Info screen */
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 14px;
+}
+.settings-page a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.settings-page a:not(.button):hover {
+  text-decoration: underline;
+}
+.setting-text .path {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.info-note {
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+.info-list {
+  display: grid;
+  margin: 0;
+}
+.info-list > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.info-list dt {
+  color: var(--text);
+}
+.info-list dd {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.import-note {
+  margin: 12px 0 0;
+  color: var(--text-2);
+}
+.import-note.good {
+  color: var(--green);
+}
+.import-found {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  line-height: 1.5;
+}
+.import-found p {
+  margin: 0;
+}
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.setting-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+/* With a tall enough window the six cards get the same roomier lines as the Gear screen's single card */
+@media (min-height: 860px) {
+  .side-panel .item-grid {
+    height: 546px;
+  }
+  .side-panel .item-grid .item-card {
+    gap: 4px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+    line-height: 19px;
+  }
+  .side-panel .item-grid .item-head {
+    height: 22px;
+  }
+  .side-panel .item-grid .item-enhance,
+  .side-panel .item-grid .item-main {
+    font-size: 13.5px;
+  }
+  .side-panel .item-grid .item-main {
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .side-panel .item-grid .item-subs dd {
+    font-size: 12.5px;
+  }
+  .side-panel .item-grid .item-foot {
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Secret Shop */
+.shop-intro {
+  max-width: 62ch;
+  margin-bottom: 6px;
+}
+.shop-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0 4px;
+}
+.shop-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--border);
+}
+.shop-stats > div {
+  padding: 12px 14px;
+  background: var(--panel);
+}
+.shop-stats dt {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.shop-stats dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.shop-stats dd small {
+  color: var(--text-3);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.shop-log {
+  height: clamp(180px, calc(100vh - 420px), 520px);
+  margin: 0;
+  padding: 8px 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  list-style: none;
+}
+.shop-log:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.shop-log li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  padding: 1px 14px;
+  color: var(--text-2);
+}
+.shop-log time {
+  color: var(--text-3);
+}
+.shop-log li[data-kind="step"] {
+  color: var(--text);
+}
+.shop-log li[data-kind="good"] {
+  color: var(--green);
+}
+.shop-log li[data-kind="warn"] {
+  color: var(--amber);
+}
+.shop-log li[data-kind="bad"] {
+  color: var(--accent-text);
+}
+.shop-log .empty {
+  display: block;
+  font-family: inherit;
+  font-size: 13px;
+}

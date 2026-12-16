@@ -1,0 +1,356 @@
+<div align="center">
+  <img src="build/icon.png" alt="" width="88">
+  <h1>Heirloom</h1>
+  <p>Gear optimizer and companion for Epic Seven</p>
+  <p>
+    <a href="https://github.com/imGwop/Heirloom/releases"><b>Download</b></a> ·
+    <a href="#getting-started">Getting started</a> ·
+    <a href="#optimizer">Optimizer</a> ·
+    <a href="#gear">Gear</a> ·
+    <a href="#heroes">Heroes</a> ·
+    <a href="#import">Import</a> ·
+    <a href="#secret-shop">Secret Shop</a> ·
+    <a href="#troubleshooting">Troubleshooting</a>
+  </p>
+</div>
+
+![The Optimizer with a finished search and a build selected](docs/screenshots/optimizer.png)
+
+Heirloom finds the best builds for your heroes from the gear you own. It follows the
+[Fribbels Epic 7 Optimizer](https://github.com/fribbels/Fribbels-Epic-7-Optimizer) in what it does and reads
+the same save files, with its own search engine and interface.
+
+## Features
+
+- **[Optimizer](#optimizer):** searches every combination of your gear for a hero, with stat, set
+  and rating filters, reforged stats and substat mods.
+- **[Hero library](#hero-library):** shows the sets, artifacts and stats other players use on the
+  same hero, and fills in the filters from them.
+- **[Craft missing piece](#craft-missing-piece):** works out the one piece you would need to
+  craft to reach a build your gear can't.
+- **[Gear](#gear):** browse, filter, edit, reforge and lock every piece you own.
+- **[Heroes](#heroes):** every hero's stats in one table, saved builds per hero, and an order by
+  RTA pick rate.
+- **[Import](#import):** reads your gear and heroes straight from the game, or loads a Fribbels
+  save file.
+- **[Secret Shop](#secret-shop):** buys Covenant Bookmarks and Mystic Medals and refreshes the
+  shop for you, up to a skystone budget.
+
+Every screen and control is explained below. Hovering any label in the app shows a short explanation too.
+
+## Install
+
+Download `Heirloom-Setup-<version>.exe` from [Releases](https://github.com/imGwop/Heirloom/releases) and run it.
+The installer is unsigned, so Windows SmartScreen warns on first run. The app updates itself after that.
+
+Reading from the game also needs [Npcap](https://npcap.com), a free network capture driver. The Import screen
+says when it is missing.
+
+## Getting started
+
+1. **Bring in your account.** Open Import with Heirloom running, start Epic Seven, wait for the lobby, then
+   press **Read from game**. Check what was found and merge it. A Fribbels save file loads from the same screen.
+2. **Pick a hero in the Optimizer.** The Hero library panel shows what other players build; **Apply to
+   filters** fills in stat minimums, substat priorities and sets from those builds.
+3. **Press Start.** Every combination of your gear that passes the filters is listed, with its stats and
+   ratings.
+4. **Choose a build.** Click a row to see its six pieces against what the hero wears now, then **Equip** it
+   in Heirloom, **Save** it as a named build, or **Lock** its pieces so other heroes' searches leave them alone.
+5. **Move the gear in the game.** Heirloom never changes your account; it tells you what to equip.
+
+Your heroes and gear are saved to `Documents/Heirloom/autosave.json` after every change.
+
+## Optimizer
+
+The top bar picks the hero and holds **Bonus stats**, **Substat mods**, **Load last** (the filters this hero
+was last searched with), **Reset** and **Start**. Below it are five filter panels, then the builds found on
+the left and the selected build on the right.
+
+### Hero library
+
+Builds other players have saved for this hero, from the
+[Fribbels Hero Library](https://fribbels.github.io/e7/hero-library.html).
+
+<img src="docs/screenshots/optimizer-hero-library.png" alt="Hero library panel" width="224">
+
+- **Which builds to look at:** for example the top 25% by gear score.
+- **Set combos and artifacts:** the most common ones, with the share of builds using each. Click a set combo to
+  ask for it when you apply; click an artifact to look only at builds that use it. In the picture both are
+  picked.
+- **Library column:** the Stats panel shows each stat among those builds beside your own, at the point you
+  choose (25th percentile, median and so on).
+- **Apply to filters:** sets minimums for the hero's key stats, the substat priorities, Top % and the picked
+  sets.
+
+Only the hero's name is sent to the Hero Library, and each hero's builds are kept on your PC for three days.
+
+### Gear pool
+
+Which of your gear a search may use. Fewer pieces means a faster search.
+
+<img src="docs/screenshots/optimizer-gear-pool.png" alt="Gear pool and set filters" width="472">
+
+| Switch | What it does |
+|---|---|
+| Use reforged stats | Counts level 85 gear at the stats it would have after reforging to level 90. Always on, and greyed out, while Use substat mods is on. |
+| Use substat mods | Also tries each +15 piece with one substat swapped by a modification gem. What may be swapped is set under [Substat mods](#substat-mods). |
+| Locked items | Also uses gear you have locked. Off, locked gear is left alone. |
+| Equipped items | Also uses gear other heroes are wearing. Equipping a build then takes it from them. |
+| Keep current | Keeps the pieces this hero already wears and only fills the empty slots. |
+| Epic gear only | Uses only Epic (red) gear. |
+| Craft missing piece | Leaves one slot open and works out the piece you would need to craft for it. See [Craft missing piece](#craft-missing-piece). |
+
+Below the switches you can leave out gear under an enhance level, and leave out the gear of heroes whose
+builds must never be broken up.
+
+### Sets and main stats
+
+What a build must have; leave them empty to allow anything. The panel is on the right of the picture above.
+
+- **4-piece and 2-piece sets:** pick one 4-piece set and up to three 2-piece sets. Click a set again to ask
+  for it twice, right-click to remove one.
+- **Necklace, Ring, Boots:** the main stats allowed on each.
+- **Exclude:** sets no piece may belong to.
+
+### Stats and substat priority
+
+<img src="docs/screenshots/optimizer-stats.png" alt="Stat limits and substat priority" width="529">
+
+- **Stats:** limits on the hero's final stats. The left box is the least a build must have, the right box the
+  most. The **current** column is the hero as geared now and **library** is what other players' builds have.
+- **Substat priority:** tells the search which substats matter for this hero, from -1 to 3. Every piece is
+  scored by its rolls in each substat times the number you give it.
+- **Top %:** searches only the best share of each slot's gear, ranked by those priorities. At 30, each slot's
+  top 30% of pieces are tried. Lower is much faster but can miss builds that use a lower-ranked piece.
+
+### Ratings and skills
+
+Ratings don't appear in the game: they are numbers worked out from the stats to help choose between builds.
+Each takes a least and a most, like the stat boxes.
+
+<img src="docs/screenshots/optimizer-ratings.png" alt="Rating limits" width="404">
+
+| Rating | Meaning |
+|---|---|
+| Dmg | Average damage: attack × crit damage, weighted by crit chance |
+| DmgS | Average damage × speed |
+| Mcd | Max crit damage: attack × crit damage, as if every hit crits |
+| McdS | Max crit damage × speed |
+| DmgH | Health × crit damage, for health-scaling bruisers |
+| DmgD | Defense × crit damage, for defense-scaling bruisers |
+| HpS | Health × speed |
+| Ehp | Effective health: health × (defense ÷ 300 + 1) |
+| EhpS | Effective health × speed |
+| S1, S2, S3 | Damage of each skill, from the hero's own multipliers |
+| GS | Gear score of the whole build |
+| BS | Build score: everything the gear adds to the hero as one number |
+| Upg | Pieces that still need enhancing or reforging |
+| Conv | Pieces that are conversion gear |
+| Eq | Pieces another hero is wearing right now |
+
+### Results
+
+![Builds found by a search](docs/screenshots/optimizer-results.png)
+
+Each row is one build; the **now** row is the hero as geared. Click a column to sort by it, and switch
+between All, Stats, Ratings and Damage columns at the top right. Cells are tinted by how each value compares
+with the other builds shown.
+
+A search keeps every passing build up to a limit, or only the best builds by a rating you pick; both are set
+in [Settings](#settings).
+
+### Selected build
+
+Clicking a build shows its stats against the hero's current ones and its six pieces.
+
+<img src="docs/screenshots/optimizer-build.png" alt="The selected build's six pieces" width="420">
+
+- **NEW** marks a piece the hero isn't wearing yet.
+- A level shown as `85 → 90` is counted at its reforged stats; reforge that piece in the game to get them.
+- The number at the bottom right of each card is the piece's gear score.
+- **Equip** puts the build on the hero in Heirloom, taking pieces from other heroes if needed.
+- **Save** keeps it as a saved build for the hero.
+- **Lock** and unlock its pieces.
+
+### Craft missing piece
+
+For when your gear can't reach the stats you want. With **Craft missing piece** on in the Gear pool, a search
+builds every combination from five pieces you own plus one piece you don't have yet, and works out what that
+piece would need.
+
+<img src="docs/screenshots/craft-missing-piece.png" alt="A build with one piece still to craft" width="420">
+
+- The piece appears as a dashed **To craft** card: its slot, set, main stat and the substats it needs.
+- **+1**, **+2** beside a substat is how many enhance rolls must land on it, and **Needs 3/5 rolls** is how
+  many of the piece's five rolls the build depends on. Fewer is easier to craft.
+- Builds that need a crafted piece carry that slot's icon in the results.
+- **Equip owned** equips the five pieces you have. A build with a piece to craft can't be saved.
+
+In the picture, the fastest build found ends with boots to craft: Health set, Speed main stat, and three
+rolls into Health % and Effectiveness.
+
+### Bonus stats
+
+Everything that changes a hero's stats besides gear: artifact and its level, imprint, exclusive equipment,
+stars and awakening, and skill enhancements. Reading from the game fills these in. You can add any other
+flat or percent stats on the right, and choose which version of each skill the S1, S2 and S3 columns rate.
+
+<img src="docs/screenshots/bonus-stats.png" alt="Bonus stats dialog" width="760">
+
+### Substat mods
+
+With **Use substat mods** on, a search also tries each +15 piece with one substat replaced by a modification
+gem. This dialog sets the rules per hero.
+
+<img src="docs/screenshots/substat-mods.png" alt="Substat mods dialog" width="760">
+
+- **Wanted substats** are what a gem may add, **Unwanted substats** are what it may replace, and the middle
+  column is never touched. Drag a stat between columns or use its arrows.
+- **Limit rolls:** only substats with this many rolls or fewer are replaced.
+- **Mod grade** and **Roll quality:** which gem values to use, and where the new substat lands between the
+  gem's lowest and highest roll.
+
+## Gear
+
+![The Gear screen](docs/screenshots/gear.png)
+
+Every piece you own, with its substats in columns and four scores:
+
+| Column | Meaning |
+|---|---|
+| score | Gear score: how good the piece's substats are |
+| dscore | Damage score: attack, speed and crit |
+| sscore | Support score: health, defense, speed and resist |
+| cscore | Combat score: everything but effectiveness and resist |
+
+The bar above the table searches, filters and changes gear:
+
+![Gear filters](docs/screenshots/gear-filters.png)
+
+- **Search** takes any mix of slot, set, stat, hero, rank, +enhance or level, such as `speed boots +15` or
+  `hp% 85 unequipped`. Every word has to match.
+- **Filters** narrow by type, set, main stat and substats, level, enhance, equipped or locked state,
+  duplicates, and pieces that could gain a substat from a modification gem.
+- **Add, Edit, Duplicate, Remove** change pieces by hand; **Reforge** turns level 85 gear at +15 into its
+  level 90 version.
+- **Unequip, Lock, Unlock** work on everything selected. Ctrl-click or Shift-click selects several pieces;
+  double-click edits one.
+
+<img src="docs/screenshots/gear-edit.png" alt="Edit gear dialog" width="560">
+
+## Heroes
+
+![The Heroes screen](docs/screenshots/heroes.png)
+
+Every hero with the stats and ratings of the gear they wear now.
+
+- **Filters:** search by name, or filter by element and class.
+- **RTA order:** sorts by pick rate in the latest RTA season for the league you choose, from the game's
+  public hero record. The rank also shows in the Optimizer's hero picker.
+- **Use reforged stats:** shows level 85 gear at its level 90 stats.
+- **Side panel:** the selected hero's six pieces, with **Optimize**, **Bonus stats**, **Substat mods**,
+  **Unequip**, **Lock** and **Unlock**.
+- **Saved builds:** keep what the hero wears as a build, and equip, rename or remove saved ones. Builds saved
+  from the Optimizer land here too.
+
+## Import
+
+<img src="docs/screenshots/import.png" alt="The Import screen" width="730">
+
+**From the game.** Heirloom listens to the game's network traffic on your PC from the moment it starts.
+
+1. Leave Heirloom open.
+2. Start Epic Seven and wait for the lobby. If the game was already running before Heirloom, restart it.
+3. Press **Read from game**, check what was found, then merge it.
+
+You can leave out gear under an enhance level and choose which heroes to bring in. Merging keeps each
+piece's lock and saved builds, and any bonus stats you typed in by hand. By default each merge also writes
+`heirloom-save.json` to `Documents/Heirloom` as a backup.
+
+Pressing Read from game sends the captured game data to Fribbels' online service to be decoded. Nothing is
+sent until you press it.
+
+**Save files.** Save a copy of everything, load a save file (Heirloom's or a Fribbels optimizer one), add only
+the gear from a file, or erase everything.
+
+## Secret Shop
+
+![The Secret Shop screen](docs/screenshots/secret-shop.png)
+
+Buys Covenant Bookmarks and Mystic Medals whenever the Secret Shop has them, then refreshes the shop, until
+the skystone budget is spent. Friendship Bookmarks are optional.
+
+1. Open the Secret Shop in the game, windowed and not minimized.
+2. Set the skystone budget (3 skystones per refresh).
+3. Press **Start**. Windows asks for administrator rights, because the game runs with them.
+
+The game can sit behind other windows, and your mouse and keyboard stay free. Leaving the Secret Shop pauses
+the run, or ends it if you turn that switch off. The screen keeps a count of refreshes, skystones spent and
+what was bought.
+
+> Automating the game may break Epic Seven's terms of service and could put your account at risk. Use it at
+> your own discretion.
+
+## Settings
+
+![The Settings screen](docs/screenshots/settings.png)
+
+- **Importing:** whether each merge from the game also writes a save file.
+- **Searches:** unlock gear when it is unequipped; whether the Rage, Penetration and Fervor sets count in
+  damage ratings, and the enemy defense the Penetration set is rated against.
+- **Builds a search keeps:** every passing build up to a limit (10,000 to 5,000,000), or only the best builds
+  by a rating, which uses far less memory.
+- **Appearance:** dark, light or matching Windows.
+- **Hero data, engine and updates:** check for new heroes, restart the optimizer engine, and check for a new
+  version.
+
+## What Heirloom sends and fetches
+
+Your heroes, gear and builds are never uploaded anywhere. The Info screen in the app lists the same things:
+
+| When | What happens |
+|---|---|
+| Read from game | The game traffic captured on your PC is sent to Fribbels' decoding service, and only when you press the button. |
+| Opening a hero in the Optimizer | The hero's name is sent to the Fribbels Hero Library to fetch other players' builds. |
+| RTA order | At most once a day, the game's public hero record is asked which heroes are picked most. Nothing of yours is sent. |
+| Starting Heirloom | Hero and artifact data is downloaded, with portraits and artifact pictures as they are first shown. Nothing of yours is sent. |
+| Updates | Heirloom asks GitHub whether a newer version exists and downloads it. Nothing of yours is sent. |
+
+Your data lives in two places, both on your PC, and updating or uninstalling Heirloom leaves them alone:
+`Documents/Heirloom` for heroes, gear and saved builds, and Heirloom's settings folder for settings and
+downloaded game data. The Info screen opens either one.
+
+## Troubleshooting
+
+- **Windows warns about the installer.** It is unsigned. Choose "More info", then "Run anyway".
+- **Import says Npcap is missing.** Install [Npcap](https://npcap.com) and come back to Heirloom; it looks
+  again by itself.
+- **Read from game finds nothing.** The game has to start after Heirloom. Restart Epic Seven, wait for the
+  lobby, and read again.
+- **A search stops responding.** Restart the optimizer engine from Settings. Results of the running search
+  are lost; your heroes and gear are not.
+- **A search warns that only the first builds were kept.** Tighten the filters, lower Top %, or switch
+  Settings to keep only the best builds.
+
+## Build from source
+
+Needs [Bun](https://bun.sh) and [Rust](https://rustup.rs) (for the optimizer engine).
+
+```
+bun install
+bun run build:engine
+bun importer/python.ts
+bun run start
+```
+
+`bun run installer` builds the Windows installer into `release/`. [DEVELOPMENT.md](DEVELOPMENT.md) has the project
+layout, test switches, releasing and engine details.
+
+## Credits
+
+Heirloom follows the [Fribbels Epic 7 Optimizer](https://github.com/fribbels/Fribbels-Epic-7-Optimizer) in what
+it does and reads its save files. The game-data decoding service, the hero data and the Hero Library with its
+player build data are Fribbels' work, used as online services. The optimizer engine uses the Rust libraries
+serde_json and rayon (MIT or Apache 2.0). `importer/scapy` is scapy 2.5.0 under the GPL
+version 2 (`importer/SCAPY-LICENSE`). The installer includes [Python](https://www.python.org) under the PSF licence, with NumPy (BSD), OpenCV (Apache 2.0), pywin32 (PSF) and windows-capture (MIT) for the Secret Shop. Epic Seven and its art belong to Smilegate. Heirloom is a fan project and is
+not affiliated with them.

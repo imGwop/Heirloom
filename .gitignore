@@ -1,0 +1,32 @@
+# Build output
+optimizer/target/
+node_modules/
+dist/
+
+# Design-tool settings and working files
+.impeccable/
+
+# The early design mockup that was set aside
+mockup/
+
+# Player data never belongs in the repository
+*.save.json
+autosave.json
+
+# Downloaded tools (the Python zip and wheels)
+tools/
+
+# The importer's Python, unpacked by bun importer/python.ts
+importer/python/
+
+# App build output
+dist/
+
+# Python bytecode
+__pycache__/
+
+# Packaged app
+release/
+
+# Working notes from the rebuild
+PRODUCT.md
