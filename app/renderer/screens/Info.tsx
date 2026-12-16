@@ -61,7 +61,7 @@ export function Info() {
             <dl className="info-list">
               <div>
                 <dt>Reading from the game</dt>
-                <dd>The game traffic captured on this PC is sent to Fribbels' decoding service, and only when you press Read from game.</dd>
+                <dd>The game traffic captured on this PC, which holds your heroes and gear, is sent to Fribbels' decoding service. Only when you press Read from game.</dd>
               </div>
               <div>
                 <dt>Hero Library</dt>
@@ -80,7 +80,7 @@ export function Info() {
                 <dd>Heirloom asks GitHub whether a newer version exists and downloads it. Nothing of yours is sent.</dd>
               </div>
             </dl>
-            <p className="muted info-note">Your heroes, gear and builds are never uploaded anywhere.</p>
+            <p className="muted info-note">Your heroes and gear leave this PC only when you press Read from game, to be decoded. Your save file, saved builds and settings are never uploaded.</p>
           </section>
 
           <section className="setting-group" aria-labelledby="credits-heading">

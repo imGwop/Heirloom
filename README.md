@@ -393,11 +393,13 @@ what was bought.
 
 ## What Heirloom sends and fetches
 
-Your heroes, gear and builds are never uploaded anywhere. The Info screen in the app lists the same things:
+Your heroes and gear leave your PC at one moment only: when you press Read from game, to be decoded. Apart
+from that, the only thing of yours that goes out is the name of a hero you open, to the Hero Library. Your save
+file, saved builds and settings are never uploaded. The Info screen in the app lists the same things:
 
 | When | What happens |
 |---|---|
-| Read from game | The game traffic captured on your PC is sent to Fribbels' decoding service, and only when you press the button. |
+| Read from game | The game traffic captured on your PC, which holds your heroes and gear, is sent to Fribbels' decoding service. Only when you press the button. |
 | Opening a hero in the Optimizer | The hero's name is sent to the Fribbels Hero Library to fetch other players' builds. |
 | RTA order | At most once a day, the game's public hero record is asked which heroes are picked most. Nothing of yours is sent. |
 | Starting Heirloom | Hero and artifact data is downloaded, with portraits and artifact pictures as they are first shown. Nothing of yours is sent. |
