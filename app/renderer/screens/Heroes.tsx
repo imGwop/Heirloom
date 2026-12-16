@@ -213,14 +213,11 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
   /** Puts the gear back as it was before the last equip. */
   const undoEquip = () => {
     if (!lastEquip) return;
-    const steps = undoSteps(lastEquip, roster.items);
     setLastEquip(null);
-    if (!steps) {
-      setNotice(null);
-      setProblem("Gear has changed since that equip, so it can't be undone.");
-      return;
-    }
     void act(`Gear put back as it was before equipping ${lastEquip.heroName}`, async () => {
+      // Judged against the gear as the engine has it now, not as this screen last read it
+      const steps = undoSteps(lastEquip, await engine.items());
+      if (!steps) throw new Error("Gear has changed since that equip, so it can't be undone.");
       if (steps.unequip.length > 0) await engine.unequip(steps.unequip);
       for (const { heroId, ids } of steps.equip) await engine.equip(heroId, ids, reforged);
       if (steps.lock.length > 0) await engine.lock(steps.lock);
@@ -404,8 +401,8 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                     <Bookmark size={14} aria-hidden="true" /> Save current gear
                   </button>
                   <button type="button" className="button" disabled={busy || !build || build.items.some((id) => !itemsById.has(id))} onClick={() => {
-                      const record = recordEquip(roster.items, hero!.id, hero!.name, build!.items);
                       void act(`Equipped on ${hero!.name}`, async () => {
+                        const record = recordEquip(await engine.items(), hero!.id, hero!.name, build!.items);
                         await engine.equip(hero!.id, build!.items, reforged);
                         setLastEquip(record);
                       });
@@ -456,7 +453,7 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                   </p>
                 </div>
               </div>
-              <div className="panel-actions">
+              <div className="panel-actions hero-actions">
                 <button type="button" className="button primary" onClick={() => onOptimize(hero.id)}>
                   <WandSparkles size={14} aria-hidden="true" /> Optimize
                 </button>
@@ -470,7 +467,7 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                   className="button remove-hero"
                   disabled={busy}
                   title={`Remove ${hero.name} from the app. Their gear stays.`}
-                  confirm="Remove?"
+                  confirm={<Trash2 size={14} aria-label={`Click again to remove ${hero.name}`} />}
                   onConfirm={() =>
                     void act(`${hero.name} removed`, async () => {
                       await engine.removeHero(hero.id);

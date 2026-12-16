@@ -730,11 +730,11 @@
 .side-panel {
   container-type: inline-size;
 }
-@container (max-width: 410px) {
-  .panel-actions {
+@container (max-width: 394px) {
+  .hero-actions {
     gap: 6px;
   }
-  .panel-actions .button:not(.remove-hero) svg {
+  .hero-actions .button:not(.remove-hero) svg {
     display: none;
   }
 }
@@ -753,6 +753,29 @@
   flex: 0 0 auto;
   min-width: 32px;
   color: var(--text-2);
+}
+/* Asking before removing: the bin turns red and a label hangs below it, so the bar keeps its size */
+.panel-actions .remove-hero {
+  position: relative;
+}
+.panel-actions .remove-hero[data-danger] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.panel-actions .remove-hero[data-danger]::after {
+  content: "Click again to remove";
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 2;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .undo-equip {
   align-self: flex-start;

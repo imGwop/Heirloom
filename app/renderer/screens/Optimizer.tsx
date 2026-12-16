@@ -419,7 +419,8 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
     act(`Equipped on ${detail?.hero.name}`, async (row, hero) => {
       // Of a build with a piece still to craft, only the owned pieces are equipped and it isn't saved
       const owned = row.items.filter((id) => !isCraftedId(id));
-      const record = recordEquip(items, hero.id, hero.name, owned);
+      // Who wears what is read from the engine, in case another screen moved gear since this one last looked
+      const record = recordEquip(await engine.items(), hero.id, hero.name, owned);
       await engine.equip(hero.id, owned, reforged);
       setLastEquip(record);
       // An equipped build is also kept in the hero's saved builds, as the old app did
@@ -429,17 +430,21 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
   /** Puts the gear back as it was before the last equip. The build the equip saved stays saved. */
   const undoEquip = async () => {
     if (!lastEquip) return;
-    const steps = undoSteps(lastEquip, items);
     setLastEquip(null);
     setNotice(null);
-    if (!steps) return setProblem("Gear has changed since that equip, so it can't be undone.");
+    setProblem(null);
     setBusy(true);
     try {
+      const steps = undoSteps(lastEquip, await engine.items());
+      if (!steps) throw new Error("Gear has changed since that equip, so it can't be undone.");
       if (steps.unequip.length > 0) await engine.unequip(steps.unequip);
       for (const { heroId: wearer, ids } of steps.equip) await engine.equip(wearer, ids, reforged);
       if (steps.lock.length > 0) await engine.lock(steps.lock);
       await refreshAfterChange();
-      if (heroId) setDetail(await engine.hero(heroId, reforged));
+      if (heroId) {
+        const response = await engine.hero(heroId, reforged);
+        if (currentHero.current === heroId && response.hero) setDetail(response);
+      }
       setNotice(`Gear put back as it was before equipping ${lastEquip.heroName}`);
     } catch (error) {
       setProblem(message(error));
