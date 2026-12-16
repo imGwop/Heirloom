@@ -1,8 +1,9 @@
-import { Bookmark, Check, Gem, Lock, LockOpen, Pencil, Plus, Search, SlidersHorizontal, Swords, Trash2, UserMinus, WandSparkles } from "lucide-react";
+import { Bookmark, Check, ChevronsUp, Gem, Hammer, Lock, LockOpen, Pencil, Plus, Search, SlidersHorizontal, Swords, Trash2, UserMinus, WandSparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_SETTINGS, RTA_EVENT, RTA_LEAGUES, type EngineStatus, type GameData, type RtaRanking } from "../../shared/api";
 import { bonusRequest, imprintChoices, skillOptionsRequest, type BonusForm } from "../heroes/bonus";
 import { BonusDialog } from "../heroes/BonusDialog";
+import { describeWork, gearWorkByHero, type GearWork } from "../gear/todo";
 import { ItemCard } from "../optimizer/BuildPanel";
 import { Popover, Toggle } from "../optimizer/controls";
 import { engine } from "../optimizer/engine";
@@ -26,6 +27,25 @@ const ROLES = ["knight", "warrior", "assassin", "mage", "manauser", "ranger"];
 const ROLE_NAME: Record<string, string> = { knight: "Knight", warrior: "Warrior", assassin: "Thief", mage: "Mage", manauser: "Soul Weaver", ranger: "Ranger" };
 const message = (error: unknown) => (error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : String(error));
 
+/** A hero's equipped gear still to reforge (hammer) or enhance to +15 (arrows), as counts. */
+function WorkMarks({ work }: { work: GearWork | undefined }) {
+  if (!work) return null;
+  return (
+    <span className="work-marks" title={describeWork(work)}>
+      {work.reforge > 0 && (
+        <span>
+          <Hammer size={12} aria-label="To reforge" /> {work.reforge}
+        </span>
+      )}
+      {work.enhance > 0 && (
+        <span>
+          <ChevronsUp size={13} aria-label="To enhance" /> {work.enhance}
+        </span>
+      )}
+    </span>
+  );
+}
+
 const setsOfGear = (hero: Hero) => completedSets(ENGINE_SET_ORDER.map((name) => SLOTS.filter((slot) => hero.equipment?.[slot]?.set === name).length));
 const SetIcons = ({ sets }: { sets: string[] }) => (
   <span className="set-icons">
@@ -35,7 +55,8 @@ const SetIcons = ({ sets }: { sets: string[] }) => (
   </span>
 );
 const buildKey = (build: SavedBuild) => build.items.join(",") + "|" + (build.name ?? "");
-const RATING_COLUMNS = COLUMNS.filter((column) => !["eq", "bs", "s1", "s2", "s3"].includes(column.key));
+// "upgrades" is left out too: the hero list shows it as its own "to do" column, split into reforge and enhance
+const RATING_COLUMNS = COLUMNS.filter((column) => !["eq", "bs", "s1", "s2", "s3", "upgrades"].includes(column.key));
 
 export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatus; onOptimize: (heroId: string) => void }) {
   const [reforged, setReforged] = useState(true);
@@ -70,6 +91,8 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
   const game = roster.game;
   const hero = roster.heroes.find((entry) => entry.id === heroId) ?? null;
   const itemsById = useMemo(() => new Map(roster.items.map((item) => [item.id, item])), [roster.items]);
+  // Equipped pieces the player still has to reforge or enhance in the game, per hero
+  const gearWork = useMemo(() => gearWorkByHero(roster.items), [roster.items]);
 
   useEffect(() => {
     if (heroId) {
@@ -119,8 +142,18 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
       { key: "role", label: "class", name: "Class", align: "center", width: 44, value: (entry) => ROLES.indexOf(entry.role), render: (entry) => <ClassIcon role={entry.role} size={16} /> },
       { key: "sets", label: "sets", align: "left", size: (entry) => setsOfGear(entry).length, render: (entry) => <SetIcons sets={setsOfGear(entry)} /> },
       ...RATING_COLUMNS.map<TableColumn<Hero>>((column) => ({ key: column.key, label: column.label, name: column.name, value: (entry) => Number(entry[column.key]) || 0 })),
+      {
+        key: "work",
+        label: "to do",
+        name: "Equipped gear still to reforge (hammer) or enhance to +15 (arrows) in the game",
+        value: (entry) => {
+          const work = gearWork.get(entry.id);
+          return work ? work.reforge + work.enhance : 0;
+        },
+        render: (entry) => <WorkMarks work={gearWork.get(entry.id)} />,
+      },
     ],
-    [game, rtaPlace],
+    [game, rtaPlace, gearWork],
   );
   const buildColumns = useMemo<TableColumn<SavedBuild>[]>(
     () => [
@@ -385,7 +418,14 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                   <Gem size={14} aria-hidden="true" /> Substat mods
                 </button>
               </div>
-              <h2 className="panel-label">{build ? `Build: ${build.name || "Unnamed"}` : "Current gear"}</h2>
+              <h2 className="panel-label">
+                {build ? `Build: ${build.name || "Unnamed"}` : "Current gear"}
+                {!build && gearWork.has(hero.id) && (
+                  <span className="work-note" title="Do these in the game, then import again or edit the piece on the Gear screen">
+                    {describeWork(gearWork.get(hero.id))}
+                  </span>
+                )}
+              </h2>
               <div className="item-grid">
                 {pieces.map((item, index) => (
                   <ItemCard key={SLOTS[index]} item={item} slot={SLOTS[index]} reforged={reforged} heroes={roster.heroes} game={game} heroId={hero.id} />
