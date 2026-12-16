@@ -78,8 +78,7 @@ Builds other players have saved for this hero, from the
 
 - **Which builds to look at:** for example the top 25% by gear score.
 - **Set combos and artifacts:** the most common ones, with the share of builds using each. Click a set combo to
-  ask for it when you apply; click an artifact to look only at builds that use it. In the picture both are
-  picked.
+  ask for it when you apply; click an artifact to look only at builds that use it.
 - **Library column:** the Stats panel shows each stat among those builds beside your own, at the point you
   choose (25th percentile, median and so on).
 - **Apply to filters:** sets minimums for the hero's key stats, the substat priorities, Top % and the picked
