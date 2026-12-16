@@ -41,22 +41,19 @@ interface Props {
   itemsById: Map<string, Item>;
   heroes: Hero[];
   game: GameData;
+  /** Whether what the hero wears now is shown at its reforged stats, as the rest of the screen shows it. */
+  reforged: boolean;
   onUse: (pin: Pin) => void;
   onUnpin: (pin: Pin) => void;
   onClose: () => void;
 }
 
 /** The pinned builds beside each other and beside what the hero wears now: every stat and rating, then the six pieces. */
-export function CompareDialog({ hero, pins, itemsById, heroes, game, onUse, onUnpin, onClose }: Props) {
+export function CompareDialog({ hero, pins, itemsById, heroes, game, reforged, onUse, onUnpin, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
-  // Unpinning the last build leaves nothing to compare
-  useEffect(() => {
-    if (pins.length === 0) dialog.current?.close();
-  }, [pins.length]);
-
   const several = pins.length > 1;
   return (
     <dialog ref={dialog} closedby="any" className="compare-dialog" aria-labelledby="compare-title" onClose={onClose} style={{ ["--builds" as string]: pins.length + 1 }}>
@@ -136,22 +133,23 @@ export function CompareDialog({ hero, pins, itemsById, heroes, game, onUse, onUn
             ))}
             <tr className="compare-group">
               <th scope="rowgroup" colSpan={pins.length + 2}>
-                Gear {several && <span className="hint">Pieces every build shares are dimmed</span>}
+                Gear
               </th>
             </tr>
             {SLOTS.map((slot) => {
               const pieces = pins.map((pin) => pieceOf(pin.row, slot, itemsById));
-              const shared = several && pins.every((pin) => pin.row.craft?.gear !== slot) && pieces.every((piece) => piece.id && piece.id === pieces[0].id);
+              // A piece the hero already wears, unchanged: nothing to do for it, so it steps back and the changes stand out
+              const worn = hero.equipment?.[slot]?.id;
               return (
                 <tr key={slot} className="compare-gear">
                   <th scope="row">
                     <GearIcon slot={slot} size={16} /> {slot}
                   </th>
                   <td>
-                    <ItemCard item={hero.equipment?.[slot]} slot={slot} reforged={false} heroes={heroes} game={game} heroId={hero.id} />
+                    <ItemCard item={hero.equipment?.[slot]} slot={slot} reforged={reforged} heroes={heroes} game={game} heroId={hero.id} />
                   </td>
                   {pins.map((pin, index) => (
-                    <td key={pin.key} data-shared={shared || undefined}>
+                    <td key={pin.key} data-kept={(pin.row.craft?.gear !== slot && !!worn && pieces[index].id === worn) || undefined} title={pin.row.craft?.gear !== slot && !!worn && pieces[index].id === worn ? "The piece the hero already wears" : undefined}>
                       {pin.row.craft?.gear === slot ? <CraftedCard craft={pin.row.craft} /> : <ItemCard item={pieces[index].item} slot={slot} reforged={pin.reforged} heroes={heroes} game={game} heroId={hero.id} compare />}
                     </td>
                   ))}

@@ -140,6 +140,9 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
         setHeroes(allHeroes);
         setItems(allItems);
         setLoad({ state: "ready", result });
+        // A restarted engine has forgotten its searches, so no pinned build is in a list any more
+        setPins((list) => list.map((pin) => ({ ...pin, execution: null })));
+        selectedFrom.current = null;
         const remembered = localStorage.getItem(SELECTED_HERO);
         const first = allHeroes.find((hero) => hero.id === remembered) ?? allHeroes[0];
         if (first) await selectHero(first.id);
@@ -532,7 +535,7 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
               <Columns3 size={14} aria-hidden="true" /> Compare{pins.length > 0 && <span className="count">{pins.length}</span>}
             </button>
           </div>
-          <ResultsTable rows={rows} total={rowTotal} page={page} onPage={setPage} sort={sort} onSort={(next) => (setSort(next), setPage(0))} view={view} hero={hero} selectedId={selected && selectedFrom.current === (execution.current?.id ?? null) ? selected.id : null} onSelect={(row) => ((selectedFrom.current = execution.current?.id ?? null), setSelected(row))} loading={rowsLoading} empty={empty} isPinned={(row) => pinnedKeys.has(buildKey(row))} />
+          <ResultsTable rows={rows} total={rowTotal} page={page} onPage={setPage} sort={sort} onSort={(next) => (setSort(next), setPage(0))} view={view} hero={hero} selectedId={selected && selectedFrom.current === (execution.current?.id ?? null) ? selected.id : null} onSelect={(row) => ((selectedFrom.current = execution.current?.id ?? null), setSelected(row))} loading={rowsLoading} empty={empty} isPinned={(row) => pinnedKeys.size > 0 && pinnedKeys.has(buildKey(row))} />
         </section>
         {hero && <BuildPanel hero={hero} row={selected} itemsById={itemsById} heroes={heroes} game={game} reforged={reforged} busy={busy} onEquip={() => void equip()} onSave={() => void save()} onLock={(locking) => void lock(locking)} pinned={selectedPinned} pinBlocked={pins.length >= MAX_PINS ? `${MAX_PINS} builds are pinned already. Unpin one first.` : null} onPin={togglePin} />}
       </div>
@@ -544,7 +547,12 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
           itemsById={itemsById}
           heroes={heroes}
           game={game}
-          onUnpin={(pin) => setPins((list) => list.filter((entry) => entry.key !== pin.key))}
+          reforged={reforged}
+          onUnpin={(pin) => {
+            // With the last build unpinned there is nothing left to compare
+            if (pins.length <= 1) setCompareOpen(false);
+            setPins((list) => list.filter((entry) => entry.key !== pin.key));
+          }}
           onUse={(pin) => {
             selectedFrom.current = pin.execution;
             setSelected(pin.row);

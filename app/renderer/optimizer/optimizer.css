@@ -1429,7 +1429,9 @@
   background: color-mix(in srgb, var(--blue-line) 25%, transparent);
   color: var(--blue);
 }
+/* At the right edge of the sets column, so it never pushes the icons before it out of line */
 .pin-mark {
+  margin-left: auto;
   display: inline-grid;
   place-items: center;
   width: 18px;
@@ -1565,9 +1567,6 @@
   font-size: 12px;
   font-weight: 600;
 }
-.compare-group .hint {
-  margin-left: 8px;
-}
 .compare-table .compare-gear th {
   vertical-align: top;
   padding-top: 12px;
@@ -1584,6 +1583,7 @@
 .compare-gear .item-card {
   height: 120px;
 }
-.compare-gear td[data-shared] .item-card {
-  opacity: 0.5;
+/* A piece the hero already wears: no change, so it steps back */
+.compare-gear td[data-kept] .item-card {
+  opacity: 0.6;
 }

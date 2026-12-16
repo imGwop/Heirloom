@@ -160,16 +160,15 @@ export function ResultsTable({ rows, total, page, onPage, sort, onSort, view, he
                   {completedSets(row.sets ?? []).map((set, index) => (
                     <SetIcon key={index} set={set} size={18} />
                   ))}
-                  {isPinned(row) && (
-                    <span className="pin-mark" title="Pinned to compare">
-                      <Pin size={12} aria-label="Pinned" />
-                    </span>
-                  )}
                   {row.craft && (
                     <span className="craft-mark" title={`Needs a crafted ${row.craft.gear.toLowerCase()}`}>
                       <GearIcon slot={row.craft.gear} size={14} />
                     </span>
                   )}
+                  {/* Always there, so pinning a build doesn't widen the column */}
+                  <span className="pin-mark" title={isPinned(row) ? "Pinned to compare" : undefined}>
+                    {isPinned(row) && <Pin size={12} aria-label="Pinned" />}
+                  </span>
                 </td>
                 {columns.map((column) => (
                   <td key={column.key} style={{ background: tint(row[column.key] ?? 0, ranges[column.key], column.lowerIsBetter) }}>
