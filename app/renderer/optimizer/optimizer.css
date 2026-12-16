@@ -1602,3 +1602,13 @@
 .compare-gear td[data-kept] .item-card {
   opacity: 0.6;
 }
+
+/* Stats filters: fill the minimums from the hero's stat targets */
+.filter-group h2 .use-targets {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 4px;
+  font-size: 11.5px;
+}

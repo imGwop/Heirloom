@@ -36,6 +36,8 @@ export const engine = {
   saveBuild: (heroId: string, build: ResultRow | SavedBuild) => call("/heroes/addBuild", { heroId, build }),
   markRow: (executionId: string, index: number, property: string) => call("/optimization/editResultRows", { executionId, index, property }),
   setModSettings: (heroId: string, settings: ModSettings) => call("/heroes/setModStats", { ...settings, heroId }),
+  /** The stat goals the player set for a hero. An empty set clears them. */
+  setStatTargets: (heroId: string, statTargets: Record<string, number>) => call("/heroes/setStatTargets", Object.keys(statTargets).length > 0 ? { heroId, statTargets } : { heroId }),
   addHero: (hero: Partial<Hero>) => call("/heroes/addHeroes", { heroes: [hero] }),
   removeHero: (id: string) => call("/heroes/removeHeroById", { id }),
   setBonusStats: (body: Record<string, unknown>) => call("/heroes/setBonusStats", body),

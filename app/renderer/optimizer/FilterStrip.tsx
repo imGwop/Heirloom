@@ -1,7 +1,8 @@
-import { Ban, ChevronDown } from "lucide-react";
+import { Ban, ChevronDown, Target } from "lucide-react";
 import type { ReactNode } from "react";
 import { FILTER_TIP, RATING_TIP, STAT_TIP } from "./tips";
 import type { GameData } from "../../shared/api";
+import { heroTargets } from "../heroes/targets";
 import { NumberField, Popover, Toggle } from "./controls";
 import type { Filters, Range, RatingFilterKey, StatKey } from "./filters";
 import { GearIcon, Portrait, SetIcon, STAT_NAME, StatIcon } from "./icons";
@@ -148,6 +149,10 @@ export function FilterStrip({ filters, onChange, hero, heroes, game, onProblem, 
   // Substat mods are always searched with reforged stats, so switching them on switches that on too
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value, ...(key === "substatMods" && value ? { useReforgedStats: true } : {}) });
   const chips = chipsFromSlots(filters.sets);
+  // The hero's stat targets, set on the Heroes screen, can become the search's minimums
+  const targets = heroTargets(hero);
+  const targetCount = Object.keys(targets).length;
+  const targetsApplied = Object.entries(targets).every(([key, want]) => filters.stats[key as StatKey].min === want);
   const excludedHeroes = heroes.filter((entry) => filters.excludeEquippedBy.includes(entry.id));
 
   return (
@@ -272,7 +277,20 @@ export function FilterStrip({ filters, onChange, hero, heroes, game, onProblem, 
       </section>
 
       <section className="filter-group" aria-labelledby="group-stats">
-        <h2 id="group-stats" title={FILTER_TIP.stats}>Stats</h2>
+        <h2 id="group-stats" title={FILTER_TIP.stats}>
+          Stats
+          {hero && (
+            <button
+              type="button"
+              className="ghost-button use-targets"
+              disabled={busy || targetCount === 0 || targetsApplied}
+              title={targetCount === 0 ? `${hero.name} has no stat targets yet. Set them on the Heroes screen: select the hero, then press Set beside Targets.` : targetsApplied ? "The minimums already match this hero's stat targets" : "Set the minimums to this hero's stat targets, so every build found meets them"}
+              onClick={() => set("stats", { ...filters.stats, ...Object.fromEntries(Object.entries(targets).map(([key, want]) => [key, { ...filters.stats[key as StatKey], min: want }])) })}
+            >
+              <Target size={12} aria-hidden="true" /> Use targets
+            </button>
+          )}
+        </h2>
         <div className="stat-grid">
           <span />
           <span className="column-label" title={FILTER_TIP.current}>current</span>

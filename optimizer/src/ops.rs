@@ -13,7 +13,7 @@ use std::sync::{Mutex, MutexGuard, RwLock};
 
 use serde_json::{json, Value};
 
-use crate::heroes::{base_stats_reply, BonusStats, ModStats, SkillOptions};
+use crate::heroes::{base_stats_reply, BonusStats, ModStats, SkillOptions, StatTargets};
 use crate::model::{ArtifactBase, BaseEntry, Build, Hero, Item, SavedRequest};
 use crate::roster::Roster;
 use crate::search::{self, Searches};
@@ -175,6 +175,10 @@ impl Engine {
             }
             "/heroes/setModStats" => {
                 self.roster().set_mod_stats(ModStats::from_json(body)?);
+                Ok(Value::Null)
+            }
+            "/heroes/setStatTargets" => {
+                self.roster().set_stat_targets(StatTargets::from_json(body)?);
                 Ok(Value::Null)
             }
             "/heroes/setSkillOptions" => {

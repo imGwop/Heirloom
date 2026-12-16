@@ -875,6 +875,8 @@ record! {
         pub keep_stats: Option<Vec<Option<Stat>>> = "keepStats",
         pub ignore_stats: Option<Vec<Option<Stat>>> = "ignoreStats",
         pub discard_stats: Option<Vec<Option<Stat>>> = "discardStats",
+        /// Stat goals the player set for the hero. Kept for the app as it sent them.
+        pub stat_targets: Option<Value> = "statTargets",
         pub sets: Option<Vec<Option<i32>>> = "sets",
         pub equipment: Equipment = "equipment",
         pub builds: Vec<Build> = "builds",

@@ -1,8 +1,11 @@
-import { Bookmark, Check, ChevronsUp, Columns3, Gem, Hammer, Lock, LockOpen, Pencil, Plus, Search, SlidersHorizontal, Swords, Trash2, UserMinus, WandSparkles } from "lucide-react";
+import { Bookmark, Check, ChevronsUp, Columns3, Gem, Hammer, Lock, LockOpen, Pencil, Plus, Search, SlidersHorizontal, Swords, Target, Trash2, Undo2, UserMinus, WandSparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_SETTINGS, RTA_EVENT, RTA_LEAGUES, type EngineStatus, type GameData, type RtaRanking } from "../../shared/api";
 import { bonusRequest, imprintChoices, skillOptionsRequest, type BonusForm } from "../heroes/bonus";
 import { BonusDialog } from "../heroes/BonusDialog";
+import { recordEquip, setLastEquip, undoSteps, useLastEquip } from "../heroes/equipUndo";
+import { checkTargets, type TargetCheck } from "../heroes/targets";
+import { TargetsDialog } from "../heroes/TargetsDialog";
 import { describeWork, gearWorkByHero, type GearWork } from "../gear/todo";
 import { buildKey as gearKey, ItemCard } from "../optimizer/BuildPanel";
 import { CompareDialog, MAX_PINS, savedPin } from "../optimizer/CompareDialog";
@@ -29,16 +32,22 @@ const ROLE_NAME: Record<string, string> = { knight: "Knight", warrior: "Warrior"
 const message = (error: unknown) => (error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : String(error));
 
 /** A hero's equipped gear still to reforge (hammer) or enhance to +15 (arrows), as counts. */
-function WorkMarks({ work }: { work: GearWork | undefined }) {
-  if (!work) return null;
+function WorkMarks({ work, targets }: { work: GearWork | undefined; targets: TargetCheck[] }) {
+  const short = targets.filter((check) => !check.met).length;
+  if (!work && short === 0) return null;
   return (
-    <span className="work-marks" title={describeWork(work)}>
-      {work.reforge > 0 && (
+    <span className="work-marks" title={[describeWork(work), short > 0 ? `${short} stat ${short === 1 ? "target" : "targets"} short` : ""].filter(Boolean).join(". ")}>
+      {short > 0 && (
+        <span>
+          <Target size={12} aria-label="Stat targets short" /> {short}
+        </span>
+      )}
+      {!!work && work.reforge > 0 && (
         <span>
           <Hammer size={12} aria-label="To reforge" /> {work.reforge}
         </span>
       )}
-      {work.enhance > 0 && (
+      {!!work && work.enhance > 0 && (
         <span>
           <ChevronsUp size={13} aria-label="To enhance" /> {work.enhance}
         </span>
@@ -72,7 +81,7 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
   const [renaming, setRenaming] = useState<string | null>(null);
   // The saved builds being compared, by key, while the comparison is open
   const [comparing, setComparing] = useState<string[] | null>(null);
-  const [dialog, setDialog] = useState<"bonus" | "mods" | null>(null);
+  const [dialog, setDialog] = useState<"bonus" | "mods" | "targets" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -148,12 +157,12 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
       {
         key: "work",
         label: "to do",
-        name: "Equipped gear still to reforge (hammer) or enhance to +15 (arrows) in the game",
+        name: "Stat targets the hero's gear falls short of (target), and equipped gear still to reforge (hammer) or enhance to +15 (arrows) in the game",
         value: (entry) => {
           const work = gearWork.get(entry.id);
-          return work ? work.reforge + work.enhance : 0;
+          return (work ? work.reforge + work.enhance : 0) + checkTargets(entry).filter((check) => !check.met).length;
         },
-        render: (entry) => <WorkMarks work={gearWork.get(entry.id)} />,
+        render: (entry) => <WorkMarks work={gearWork.get(entry.id)} targets={checkTargets(entry)} />,
       },
     ],
     [game, rtaPlace, gearWork],
@@ -173,6 +182,7 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
   );
 
   const builds = loadedBuilds && loadedBuilds.heroId === heroId ? loadedBuilds.builds : [];
+  const checks = hero ? checkTargets(hero) : [];
   const build = builds.find((entry) => buildKey(entry) === buildId) ?? null;
   // The side panel shows the picked saved build, or what the hero wears now
   const pieces: (Item | undefined)[] = SLOTS.map((slot) => {
@@ -198,6 +208,24 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
       setBusy(false);
     }
   }
+
+  const lastEquip = useLastEquip();
+  /** Puts the gear back as it was before the last equip. */
+  const undoEquip = () => {
+    if (!lastEquip) return;
+    const steps = undoSteps(lastEquip, roster.items);
+    setLastEquip(null);
+    if (!steps) {
+      setNotice(null);
+      setProblem("Gear has changed since that equip, so it can't be undone.");
+      return;
+    }
+    void act(`Gear put back as it was before equipping ${lastEquip.heroName}`, async () => {
+      if (steps.unequip.length > 0) await engine.unequip(steps.unequip);
+      for (const { heroId, ids } of steps.equip) await engine.equip(heroId, ids, reforged);
+      if (steps.lock.length > 0) await engine.lock(steps.lock);
+    });
+  };
 
   /** Sorts the list by RTA pick rank, fetching the ranking first when there is none saved from today. */
   async function rtaOrder(change?: string) {
@@ -304,6 +332,7 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
       <Toast
         problem={problem}
         notice={notice}
+        action={lastEquip && notice?.startsWith("Equipped on") ? { label: "Undo", title: "Put the gear back as it was before this equip", run: undoEquip } : null}
         onDismiss={() => {
           setProblem(null);
           setNotice(null);
@@ -374,7 +403,14 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                   >
                     <Bookmark size={14} aria-hidden="true" /> Save current gear
                   </button>
-                  <button type="button" className="button" disabled={busy || !build || build.items.some((id) => !itemsById.has(id))} onClick={() => void act(`Equipped on ${hero!.name}`, () => engine.equip(hero!.id, build!.items, reforged))}>
+                  <button type="button" className="button" disabled={busy || !build || build.items.some((id) => !itemsById.has(id))} onClick={() => {
+                      const record = recordEquip(roster.items, hero!.id, hero!.name, build!.items);
+                      void act(`Equipped on ${hero!.name}`, async () => {
+                        await engine.equip(hero!.id, build!.items, reforged);
+                        setLastEquip(record);
+                      });
+                    }}
+                  >
                     <Check size={14} aria-hidden="true" /> Equip build
                   </button>
                   <button type="button" className="button" disabled={busy || !build} onClick={() => setRenaming(build?.name ?? "")}>
@@ -430,6 +466,52 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                 <button type="button" className="button" disabled={busy} onClick={() => setDialog("mods")}>
                   <Gem size={14} aria-hidden="true" /> Substat mods
                 </button>
+                <ConfirmButton
+                  className="button remove-hero"
+                  disabled={busy}
+                  title={`Remove ${hero.name} from the app. Their gear stays.`}
+                  confirm="Remove?"
+                  onConfirm={() =>
+                    void act(`${hero.name} removed`, async () => {
+                      await engine.removeHero(hero.id);
+                      localStorage.removeItem(SELECTED_HERO);
+                      setHeroId(null);
+                      setBuildId(null);
+                    })
+                  }
+                >
+                  <Trash2 size={14} aria-label="Remove hero" />
+                </ConfirmButton>
+              </div>
+              <div className="targets-block">
+                <h2 className="panel-label">
+                  Targets
+                  {checks.some((check) => !check.met) && <span className="work-note">{checks.filter((check) => !check.met).length} short</span>}
+                  {checks.length > 0 && checks.every((check) => check.met) && <span className="targets-met">all met</span>}
+                  {checks.length === 0 && <span className="targets-none">none set</span>}
+                  <button type="button" className="ghost-button" disabled={busy} title="Set the least this hero should have of each stat" onClick={() => setDialog("targets")}>
+                    {checks.length === 0 ? "Set" : "Edit"}
+                  </button>
+                </h2>
+                {checks.length > 0 && (
+                  <dl className="targets-list">
+                    {checks.map((check) => (
+                      <div key={check.key} data-met={check.met || undefined} title={check.met ? `${check.name}: target met` : `${check.name}: ${(check.want - check.have).toLocaleString()}${check.unit} short of the target`}>
+                        <dt>{check.name}</dt>
+                        <dd>
+                          <b>
+                            {check.have.toLocaleString()}
+                            {check.unit}
+                          </b>
+                          {" / "}
+                          {check.want.toLocaleString()}
+                          {check.unit}
+                          {check.met && <Check size={12} aria-label="met" />}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
               <h2 className="panel-label">
                 {build ? `Build: ${build.name || "Unnamed"}` : "Current gear"}
@@ -455,21 +537,11 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                   <LockOpen size={14} aria-hidden="true" /> Unlock
                 </button>
               </div>
-              <ConfirmButton
-                className="ghost-button remove-hero"
-                disabled={busy}
-                confirm={`Remove ${hero.name}? Their gear stays.`}
-                onConfirm={() =>
-                  void act(`${hero.name} removed`, async () => {
-                    await engine.removeHero(hero.id);
-                    localStorage.removeItem(SELECTED_HERO);
-                    setHeroId(null);
-                    setBuildId(null);
-                  })
-                }
-              >
-                <Trash2 size={14} aria-hidden="true" /> Remove hero
-              </ConfirmButton>
+              {lastEquip && (
+                <button type="button" className="ghost-button undo-equip" disabled={busy} title="Put the gear back as it was before the last equip: every piece returns to who wore it" onClick={undoEquip}>
+                  <Undo2 size={14} aria-hidden="true" /> Undo equip on {lastEquip.heroName}
+                </button>
+              )}
             </>
           ) : (
             <p className="muted">Select a hero to see their gear and saved builds.</p>
@@ -496,6 +568,16 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
             setComparing(null);
           }}
           onClose={() => setComparing(null)}
+        />
+      )}
+      {dialog === "targets" && hero && (
+        <TargetsDialog
+          hero={hero}
+          onClose={() => setDialog(null)}
+          onSave={(targets) => {
+            setDialog(null);
+            void act(Object.keys(targets).length > 0 ? "Targets saved" : "Targets cleared", () => engine.setStatTargets(hero.id, targets));
+          }}
         />
       )}
       {dialog === "bonus" && hero && (

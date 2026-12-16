@@ -900,6 +900,16 @@ fn artifact_stats_are_worked_out_at_every_read() {
 }
 
 #[test]
+fn stat_targets_are_kept_for_the_app_and_can_be_cleared() {
+    let engine = engine();
+    run(&engine, "/heroes/setStatTargets", json!({ "heroId": "ras", "statTargets": { "spd": 280, "cr": 100 } }));
+    assert_eq!(hero(&engine, "ras")["statTargets"], json!({ "spd": 280, "cr": 100 }));
+    run(&engine, "/heroes/setStatTargets", json!({ "heroId": "nobody", "statTargets": { "spd": 1 } }));
+    run(&engine, "/heroes/setStatTargets", json!({ "heroId": "ras" }));
+    assert!(hero(&engine, "ras").get("statTargets").is_none());
+}
+
+#[test]
 fn mod_preferences_and_search_filters_are_kept_for_the_app() {
     let engine = engine();
     run(

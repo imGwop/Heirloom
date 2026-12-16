@@ -3,6 +3,8 @@
 
 use std::collections::HashMap;
 
+use serde_json::Value;
+
 use crate::calc::BaseStats;
 use crate::items::no_such_item;
 use crate::model::{ArtifactBase, BaseEntry, Build, Hero, SavedRequest, SkillChoices, Stat};
@@ -62,6 +64,14 @@ record! {
         pub keep_stats: Option<Vec<Option<Stat>>> = "keepStats",
         pub ignore_stats: Option<Vec<Option<Stat>>> = "ignoreStats",
         pub discard_stats: Option<Vec<Option<Stat>>> = "discardStats",
+    }
+}
+
+record! {
+    /// The body of `/heroes/setStatTargets`: the stat goals the player set for a hero, kept for the app.
+    pub struct StatTargets {
+        pub hero_id: Option<String> = "heroId",
+        pub targets: Option<Value> = "statTargets",
     }
 }
 
@@ -310,6 +320,13 @@ impl Roster {
         hero.keep_stats = stats.keep_stats;
         hero.ignore_stats = stats.ignore_stats;
         hero.discard_stats = stats.discard_stats;
+    }
+
+    /// Keeps a hero's stat goals. A hero the engine does not hold is ignored.
+    pub fn set_stat_targets(&mut self, targets: StatTargets) {
+        if let Some(position) = self.find_hero(&targets.hero_id) {
+            self.heroes[position].stat_targets = targets.targets;
+        }
     }
 
     /// Sets which variant of each skill a hero's ratings are for. A hero the engine does not hold is ignored.

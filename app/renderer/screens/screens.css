@@ -726,6 +726,18 @@
   display: flex;
   gap: 8px;
 }
+/* The hero's action bar keeps to one row: in a narrow panel the labelled buttons drop their icons to make room */
+.side-panel {
+  container-type: inline-size;
+}
+@container (max-width: 410px) {
+  .panel-actions {
+    gap: 6px;
+  }
+  .panel-actions .button:not(.remove-hero) svg {
+    display: none;
+  }
+}
 .panel-actions .button {
   flex: 1 1 auto;
   height: 32px;
@@ -737,7 +749,12 @@
   color: var(--text-2);
   font-size: 12px;
 }
-.remove-hero {
+.panel-actions .remove-hero {
+  flex: 0 0 auto;
+  min-width: 32px;
+  color: var(--text-2);
+}
+.undo-equip {
   align-self: flex-start;
 }
 .ghost-button[data-danger] {
@@ -1087,6 +1104,94 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
+}
+.targets-block {
+  display: grid;
+  gap: 6px;
+}
+.targets-block .panel-label {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+}
+.targets-met,
+.targets-none {
+  margin-left: 8px;
+  font-weight: 400;
+}
+.targets-met {
+  color: var(--green);
+}
+.targets-block .ghost-button {
+  margin-left: auto;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.targets-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 20px;
+  margin: 0;
+  font-size: 12px;
+}
+.targets-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+}
+.targets-list dt {
+  color: var(--text-2);
+}
+.targets-list dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.targets-list dd b {
+  color: var(--amber);
+  font-weight: 600;
+}
+.targets-list [data-met] dd b {
+  color: var(--text);
+  font-weight: 500;
+}
+.targets-list dd svg {
+  color: var(--green);
+}
+.form-dialog.targets-dialog {
+  width: min(400px, calc(100vw - 48px));
+}
+.targets-hint {
+  margin: 0;
+  font-size: 12.5px;
+}
+.targets-grid {
+  display: grid;
+  grid-template-columns: 1fr 120px 76px;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.targets-grid label {
+  display: contents;
+}
+.targets-heading {
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+.targets-heading:last-of-type,
+.targets-now {
+  text-align: right;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.targets-clear {
+  margin-right: auto;
 }
 .work-note {
   margin-left: 8px;

@@ -103,6 +103,8 @@ export interface Hero extends Ratings {
   skillOptions?: Record<string, { skillEffect?: string }>;
   /** How many skill enhancements the hero has in game (the +N beside their portrait). Raises combat power. */
   skillEnhancements?: number;
+  /** Stat goals the player set: the least the hero should have of each stat. */
+  statTargets?: Record<string, number>;
   artifactName?: string;
   artifactLevel?: string;
   bonusHp: number;
