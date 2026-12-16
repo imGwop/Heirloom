@@ -1401,3 +1401,189 @@
   min-width: 0;
   overflow: hidden;
 }
+
+/* ---- Comparing builds */
+.results-head {
+  gap: 10px;
+}
+.results-head h2 {
+  margin-right: auto;
+}
+.compare-open .count {
+  min-width: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue-line) 30%, transparent);
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+.build-panel h2 .pin-button {
+  align-self: center;
+  margin: -4px -4px -4px auto;
+}
+.pin-button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--blue-line) 25%, transparent);
+  color: var(--blue);
+}
+.pin-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--blue);
+}
+.compare-dialog {
+  /* A label column, then one column for what the hero wears and one per pinned build */
+  width: min(calc(230px + var(--builds) * 226px), calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  overflow: hidden;
+}
+.compare-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.compare-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 12px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.compare-head h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+}
+.compare-head .hint {
+  font-size: 12.5px;
+}
+.compare-scroll {
+  overflow: auto;
+  padding: 0 20px 18px;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+.compare-table th:first-child,
+.compare-table thead td {
+  width: 190px;
+}
+/* The column heads stay in view while the stats and gear scroll under them */
+.compare-table thead th,
+.compare-table thead td {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 12px 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  text-align: left;
+  vertical-align: top;
+}
+.compare-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.compare-sets {
+  display: inline-flex;
+  gap: 2px;
+}
+.compare-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.compare-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.compare-actions .button {
+  height: 26px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.compare-table tbody th {
+  padding: 3px 0;
+  color: var(--text-2);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.compare-table tbody td {
+  padding: 3px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.compare-table tbody tr:not(.compare-group, .compare-gear):hover > * {
+  background: var(--hover);
+}
+.compare-table .compare-now {
+  color: var(--text-2);
+}
+.compare-table td[data-change="up"] {
+  color: var(--green);
+}
+.compare-table td[data-change="down"] {
+  color: var(--accent-text);
+}
+/* The best of the pinned builds for a stat */
+.compare-table td[data-best] {
+  background: rgb(var(--heat-good) / 0.14);
+  font-weight: 700;
+}
+.compare-table .compare-group th {
+  padding: 16px 0 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.compare-group .hint {
+  margin-left: 8px;
+}
+.compare-table .compare-gear th {
+  vertical-align: top;
+  padding-top: 12px;
+}
+.compare-gear th svg {
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+.compare-table .compare-gear td {
+  padding: 6px 3px 0;
+  font-family: inherit;
+  vertical-align: top;
+}
+.compare-gear .item-card {
+  height: 120px;
+}
+.compare-gear td[data-shared] .item-card {
+  opacity: 0.5;
+}

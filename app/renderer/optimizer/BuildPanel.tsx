@@ -1,4 +1,4 @@
-import { ArrowRight, Bookmark, BookmarkCheck, Check, Gem, Lock, LockOpen } from "lucide-react";
+import { ArrowRight, Bookmark, BookmarkCheck, Check, Gem, Lock, LockOpen, Pin, PinOff } from "lucide-react";
 import type { GameData } from "../../shared/api";
 import { GearIcon, Portrait, SetIcon, STAT_NAME } from "./icons";
 import { withMod } from "./mods";
@@ -28,7 +28,7 @@ const shown = (stat: Stat, reforged: boolean) => {
 };
 
 /** The piece a build needs crafted: the substats it must have, and how many of its five enhance rolls they take. */
-function CraftedCard({ craft }: { craft: CraftedPiece }) {
+export function CraftedCard({ craft }: { craft: CraftedPiece }) {
   const percent = (type: string) => (isPercent(type) ? "%" : "");
   const open = Math.max(0, 4 - craft.substats.length);
   return (
@@ -143,10 +143,14 @@ interface Props {
   onEquip: () => void;
   onSave: () => void;
   onLock: (lock: boolean) => void;
+  /** Whether the build is pinned for comparing, and why it can't be when it can't. */
+  pinned: boolean;
+  pinBlocked: string | null;
+  onPin: () => void;
 }
 
 /** Tells builds apart by their pieces and the substat mods on them, whatever order the pieces are listed in. */
-function buildKey(build: { items: string[]; mods?: (ItemMod | null)[] }): string {
+export function buildKey(build: { items: string[]; mods?: (ItemMod | null)[] }): string {
   return build.items
     .map((id, at) => {
       const mod = build.mods?.[at];
@@ -156,7 +160,7 @@ function buildKey(build: { items: string[]; mods?: (ItemMod | null)[] }): string
     .join("|");
 }
 
-export function BuildPanel({ hero, row, itemsById, heroes, game, reforged, busy, onEquip, onSave, onLock }: Props) {
+export function BuildPanel({ hero, row, itemsById, heroes, game, reforged, busy, onEquip, onSave, onLock, pinned, pinBlocked, onPin }: Props) {
   // With no build picked, the panel shows what the hero wears now
   const items = SLOTS.map((slot) => {
     if (!row) return hero.equipment?.[slot];
@@ -179,6 +183,11 @@ export function BuildPanel({ hero, row, itemsById, heroes, game, reforged, busy,
         {row && <span className="tag" data-tone={toSwap ? "new" : undefined}>{toSwap === 0 ? "Already equipped" : `${toSwap} new ${toSwap === 1 ? "piece" : "pieces"}`}</span>}
         {reforges > 0 && <span className="tag" data-tone="todo">{reforges} to reforge</span>}
         {mods > 0 && <span className="tag">{mods === 1 ? "1 substat mod" : `${mods} substat mods`}</span>}
+        {row && (
+          <button type="button" className="icon-button pin-button" aria-pressed={pinned} disabled={!pinned && !!pinBlocked} aria-label={pinned ? "Unpin this build" : "Pin this build to compare"} title={pinned ? "Pinned. Click to take it out of the comparison." : (pinBlocked ?? "Pin this build, then pin others and press Compare to see them side by side")} onClick={onPin}>
+            {pinned ? <PinOff size={14} aria-hidden="true" /> : <Pin size={14} aria-hidden="true" />}
+          </button>
+        )}
       </h2>
       <dl className="compare">
         {COMPARED.map(({ key, label, percent }) => {

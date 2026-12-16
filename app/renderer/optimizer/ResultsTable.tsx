@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Pin } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { GearIcon, SetIcon } from "./icons";
 import { completedSets } from "./sets";
@@ -74,9 +74,11 @@ interface Props {
   onSelect: (row: ResultRow | null) => void;
   loading: boolean;
   empty: React.ReactNode;
+  /** True for a build that is pinned for comparing. */
+  isPinned: (row: ResultRow) => boolean;
 }
 
-export function ResultsTable({ rows, total, page, onPage, sort, onSort, view, hero, selectedId, onSelect, loading, empty }: Props) {
+export function ResultsTable({ rows, total, page, onPage, sort, onSort, view, hero, selectedId, onSelect, loading, empty, isPinned }: Props) {
   const columns = view === "all" ? COLUMNS : COLUMNS.filter((column) => column.group === view);
   const body = useRef<HTMLTableSectionElement>(null);
   const ranges = useMemo(() => {
@@ -158,6 +160,11 @@ export function ResultsTable({ rows, total, page, onPage, sort, onSort, view, he
                   {completedSets(row.sets ?? []).map((set, index) => (
                     <SetIcon key={index} set={set} size={18} />
                   ))}
+                  {isPinned(row) && (
+                    <span className="pin-mark" title="Pinned to compare">
+                      <Pin size={12} aria-label="Pinned" />
+                    </span>
+                  )}
                   {row.craft && (
                     <span className="craft-mark" title={`Needs a crafted ${row.craft.gear.toLowerCase()}`}>
                       <GearIcon slot={row.craft.gear} size={14} />

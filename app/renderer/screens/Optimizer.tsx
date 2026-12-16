@@ -1,11 +1,12 @@
-import { Gem, History, Play, RotateCcw, SlidersHorizontal, Square } from "lucide-react";
+import { Columns3, Gem, History, Play, RotateCcw, SlidersHorizontal, Square } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { EngineStatus, LoadResult } from "../../shared/api";
 import { Toast } from "../shared/Toast";
 import { seedRoster } from "../shared/useRoster";
 import { bonusRequest, skillOptionsRequest, type BonusForm } from "../heroes/bonus";
 import { BonusDialog } from "../heroes/BonusDialog";
-import { BuildPanel } from "../optimizer/BuildPanel";
+import { BuildPanel, buildKey } from "../optimizer/BuildPanel";
+import { CompareDialog, MAX_PINS, type Pin } from "../optimizer/CompareDialog";
 import { engine, type HeroDetail } from "../optimizer/engine";
 import { buildRequest, craftPermutations, defaultFilters, filterItems, filtersFromSaved, permutations, toParams, type Filters } from "../optimizer/filters";
 import { FilterStrip } from "../optimizer/FilterStrip";
@@ -63,6 +64,15 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
   const [busy, setBusy] = useState(false);
   const [modsOpen, setModsOpen] = useState(false);
   const [bonusOpen, setBonusOpen] = useState(false);
+  // Builds kept aside to compare. They outlive the search they came from, but not the hero.
+  const [pins, setPins] = useState<Pin[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  /** The search the selected build came from, when it was picked from the comparison rather than the table. */
+  const selectedFrom = useRef<string | null>(null);
+  useEffect(() => {
+    setPins([]);
+    setCompareOpen(false);
+  }, [heroId]);
 
   // What the current results belong to. Refs, because a search outlives the render that started it.
   const execution = useRef<{ id: string; request: Record<string, any> } | null>(null);
@@ -393,9 +403,11 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
   async function markSaved(row: ResultRow, hero: Hero) {
     // A build that relies on substat mods is saved under a name that says which gems it assumes
     await engine.saveBuild(hero.id, row.mods?.some(Boolean) ? { ...row, name: modBuildName(modSettings(hero)) } : row);
-    if (execution.current) await engine.markRow(execution.current.id, Number(row.id), "star");
+    // A build picked from the comparison may be from an earlier search, whose row ids mean other builds now
+    const listed = !!execution.current && selectedFrom.current === execution.current.id;
+    if (listed) await engine.markRow(execution.current!.id, Number(row.id), "star");
     const starred = { ...row, property: "star" };
-    setRows((list) => list.map((entry) => (entry.id === row.id ? starred : entry)));
+    if (listed) setRows((list) => list.map((entry) => (entry.id === row.id ? starred : entry)));
     setSelected(starred);
   }
 
@@ -426,6 +438,14 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
       </div>
     );
   }
+
+  const pinnedKeys = new Set(pins.map((pin) => pin.key));
+  const selectedPinned = !!selected && pinnedKeys.has(buildKey(selected));
+  const togglePin = () => {
+    if (!selected) return;
+    const key = buildKey(selected);
+    setPins((list) => (list.some((pin) => pin.key === key) ? list.filter((pin) => pin.key !== key) : list.length >= MAX_PINS ? list : [...list, { key, row: selected, reforged, execution: selectedFrom.current }]));
+  };
 
   const save_ = load.result.save;
   const hero = detail && detail.hero.id === heroId ? detail.hero : null;
@@ -508,12 +528,31 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
                 </label>
               ))}
             </div>
+            <button type="button" className="ghost-button compare-open" disabled={pins.length === 0} title={pins.length === 0 ? "Pin builds with the pin button on the Selected build panel, then compare them here" : "See the pinned builds side by side, with what the hero wears now"} onClick={() => setCompareOpen(true)}>
+              <Columns3 size={14} aria-hidden="true" /> Compare{pins.length > 0 && <span className="count">{pins.length}</span>}
+            </button>
           </div>
-          <ResultsTable rows={rows} total={rowTotal} page={page} onPage={setPage} sort={sort} onSort={(next) => (setSort(next), setPage(0))} view={view} hero={hero} selectedId={selected?.id ?? null} onSelect={setSelected} loading={rowsLoading} empty={empty} />
+          <ResultsTable rows={rows} total={rowTotal} page={page} onPage={setPage} sort={sort} onSort={(next) => (setSort(next), setPage(0))} view={view} hero={hero} selectedId={selected && selectedFrom.current === (execution.current?.id ?? null) ? selected.id : null} onSelect={(row) => ((selectedFrom.current = execution.current?.id ?? null), setSelected(row))} loading={rowsLoading} empty={empty} isPinned={(row) => pinnedKeys.has(buildKey(row))} />
         </section>
-        {hero && <BuildPanel hero={hero} row={selected} itemsById={itemsById} heroes={heroes} game={game} reforged={reforged} busy={busy} onEquip={() => void equip()} onSave={() => void save()} onLock={(locking) => void lock(locking)} />}
+        {hero && <BuildPanel hero={hero} row={selected} itemsById={itemsById} heroes={heroes} game={game} reforged={reforged} busy={busy} onEquip={() => void equip()} onSave={() => void save()} onLock={(locking) => void lock(locking)} pinned={selectedPinned} pinBlocked={pins.length >= MAX_PINS ? `${MAX_PINS} builds are pinned already. Unpin one first.` : null} onPin={togglePin} />}
       </div>
       {bonusOpen && hero && game && <BonusDialog hero={hero} game={game} onSave={(form) => void saveBonusStats(form)} onClose={() => setBonusOpen(false)} />}
+      {compareOpen && hero && game && pins.length > 0 && (
+        <CompareDialog
+          hero={hero}
+          pins={pins}
+          itemsById={itemsById}
+          heroes={heroes}
+          game={game}
+          onUnpin={(pin) => setPins((list) => list.filter((entry) => entry.key !== pin.key))}
+          onUse={(pin) => {
+            selectedFrom.current = pin.execution;
+            setSelected(pin.row);
+            setCompareOpen(false);
+          }}
+          onClose={() => setCompareOpen(false)}
+        />
+      )}
       {modsOpen && hero && <ModsDialog heroName={hero.name} settings={modSettings(hero)} onSave={(settings) => void saveModSettings(settings)} onClose={() => setModsOpen(false)} />}
     </div>
     </div>
