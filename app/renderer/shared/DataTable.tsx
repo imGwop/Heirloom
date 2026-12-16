@@ -32,6 +32,21 @@ interface Props<Row> {
   initialSort?: { key: string; order: "asc" | "desc" };
   /** Sorts the table this way each time a new object is passed, as a button outside the table would. */
   sortTo?: { key: string; order: "asc" | "desc" } | null;
+  /** A name to remember the sort under, so the table opens sorted as it was left. */
+  remember?: string;
+}
+
+type Sort = { key: string; order: "asc" | "desc" } | null;
+/** The sort a table was left with, or undefined when none was kept. */
+function remembered(name: string | undefined): Sort | undefined {
+  if (!name) return undefined;
+  try {
+    const kept = JSON.parse(localStorage.getItem(name) ?? "0");
+    if (kept === null) return null;
+    return typeof kept?.key === "string" && (kept.order === "asc" || kept.order === "desc") ? { key: kept.key, order: kept.order } : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const OVERSCAN = 12;
@@ -47,8 +62,14 @@ function textWidth(text: string): number {
 }
 
 /** A sortable table that only draws the rows in view, so thousands of rows stay quick. */
-export function DataTable<Row>({ columns, rows, rowId, selected, onSelect, onActivate, empty, label, rowHeight = 28, initialSort, sortTo }: Props<Row>) {
-  const [sort, setSort] = useState(initialSort ?? null);
+export function DataTable<Row>({ columns, rows, rowId, selected, onSelect, onActivate, empty, label, rowHeight = 28, initialSort, sortTo, remember }: Props<Row>) {
+  const [sort, setSort] = useState<Sort>(() => {
+    const kept = remembered(remember);
+    return kept === undefined ? (initialSort ?? null) : kept;
+  });
+  useEffect(() => {
+    if (remember) localStorage.setItem(remember, JSON.stringify(sort));
+  }, [remember, sort]);
   useEffect(() => {
     if (sortTo) setSort(sortTo);
   }, [sortTo]);
