@@ -26,14 +26,14 @@ the same save files, with its own search engine and interface.
   and rating filters, reforged stats and substat mods.
 - **[Hero library](#hero-library):** shows the sets, artifacts and stats other players use on the
   same hero, and fills in the filters from them.
-- **[Compare builds](#compare-builds):** pin up to three builds and see their stats and pieces side by side
-  with what the hero wears now.
+- **[Compare builds](#compare-builds):** put up to three builds, found by a search or saved, side by side with
+  what the hero wears now.
 - **[Craft missing piece](#craft-missing-piece):** works out the one piece you would need to
   craft to reach a build your gear can't.
 - **[Gear](#gear):** browse, filter, edit, reforge and lock every piece you own, with a
   [list of spares you could sell](#surplus-spares).
-- **[Heroes](#heroes):** every hero's stats in one table, the gear each still has to reforge or enhance, saved
-  builds per hero, and an order by RTA pick rate.
+- **[Heroes](#heroes):** every hero's stats in one table, [stat targets](#stat-targets) per hero, the gear each
+  still has to reforge or enhance, saved builds per hero, and an order by RTA pick rate.
 - **[Import](#import):** reads your gear and heroes straight from the game and tells you what changed, or loads
   a Fribbels save file.
 - **[Secret Shop](#secret-shop):** buys Covenant Bookmarks and Mystic Medals and refreshes the
@@ -121,6 +121,8 @@ What a build must have; leave them empty to allow anything. The panel is on the 
 
 - **Stats:** limits on the hero's final stats. The left box is the least a build must have, the right box the
   most. The **current** column is the hero as geared now and **library** is what other players' builds have.
+- **Use targets:** fills the least boxes from the hero's [stat targets](#stat-targets), so every build found
+  meets them. It is greyed out for a hero with no targets.
 - **Substat priority:** tells the search which substats matter for this hero, from -1 to 3. Every piece is
   scored by its rolls in each substat times the number you give it.
 - **Top %:** searches only the best share of each slot's gear, ranked by those priorities. At 30, each slot's
@@ -171,7 +173,10 @@ Clicking a build shows its stats against the hero's current ones and its six pie
 - **NEW** marks a piece the hero isn't wearing yet.
 - A level shown as `85 → 90` is counted at its reforged stats; reforge that piece in the game to get them.
 - The number at the bottom right of each card is the piece's gear score.
-- **Equip** puts the build on the hero in Heirloom, taking pieces from other heroes if needed.
+- **Equip** puts the build on the hero in Heirloom, taking pieces from other heroes if needed. The message
+  that follows has an **Undo** button, which gives every piece back to whoever wore it; the Heroes screen
+  keeps an **Undo equip** button after the message has gone. Only the latest equip can be undone, and not
+  once gear has changed since.
 - **Save** keeps it as a saved build for the hero.
 - **Lock** and unlock its pieces.
 
@@ -196,6 +201,10 @@ Pin builds you are choosing between and look at them next to each other.
 
 Pins stay through new searches, so builds found with different filters can be compared. They clear when you
 pick another hero.
+
+**Saved builds** can be compared too. In the comparison, **Add saved build** puts one of the hero's saved
+builds beside the pinned ones, under its own name. On the [Heroes](#heroes) screen, **Compare** in the saved
+builds bar opens the same view with the hero's saved builds.
 
 ### Craft missing piece
 
@@ -291,12 +300,33 @@ Every hero with the stats and ratings of the gear they wear now.
   public hero record. The rank also shows in the Optimizer's hero picker.
 - **Use reforged stats:** shows level 85 gear at its level 90 stats.
 - **to do:** the last column counts the gear a hero wears that still needs work in the game. A hammer is pieces
-  ready to reforge (level 85 at +15); arrows are pieces below +15. Click the column's name to bring those
-  heroes to the top. The selected hero's panel says the same in words.
+  ready to reforge (level 85 at +15); arrows are pieces below +15. A target mark means the hero is short of a
+  [stat target](#stat-targets). Click the column's name to bring those heroes to the top. The selected hero's
+  panel says the same in words.
 - **Side panel:** the selected hero's six pieces, with **Optimize**, **Bonus stats**, **Substat mods**,
-  **Unequip**, **Lock** and **Unlock**.
+  **Unequip**, **Lock** and **Unlock**. The bin removes the hero and asks first; their gear stays.
 - **Saved builds:** keep what the hero wears as a build, and equip, rename or remove saved ones. Builds saved
-  from the Optimizer land here too.
+  from the Optimizer land here too. **Compare** shows them [side by side](#compare-builds).
+- The list opens sorted the way you left it.
+
+### Stat targets
+
+Goals for a hero, such as 280 speed and 100% crit chance, so you can see who still needs work.
+
+<img src="docs/screenshots/stat-targets.png" alt="A hero's stat targets in the side panel" width="420">
+
+- **Set** or **Edit**, beside Targets in the side panel, takes the least the hero should have of each stat.
+  Leave a stat blank for no target.
+
+  <img src="docs/screenshots/stat-targets-edit.png" alt="Setting a hero's stat targets" width="400">
+
+- **In the side panel**, each target shows what the hero has now over the goal: amber when short, a green tick
+  when met.
+- **In the list**, a stat below its target is shown in amber, and the **to do** column carries a target mark.
+  Sorting by that column brings those heroes up.
+- **In the Optimizer**, **Use targets** in the Stats filters turns them into the search's minimums.
+
+Targets are kept in your save file with the hero.
 
 ## Import
 
