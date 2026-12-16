@@ -308,6 +308,10 @@ Every hero with the stats and ratings of the gear they wear now.
 2. Start Epic Seven and wait for the lobby. If the game was already running before Heirloom, restart it.
 3. Press **Read from game**, check what was found, then merge it.
 
+A read brings in your gear and who wears it, and for each hero their stars, artifact and its
+level, imprint, exclusive equipment and skill enhancements, so their stats match the game without typing
+anything in.
+
 You can leave out gear under an enhance level and choose which heroes to bring in. Merging keeps each
 piece's lock and saved builds, and any bonus stats you typed in by hand. By default each merge also writes
 `heirloom-save.json` to `Documents/Heirloom` as a backup.
