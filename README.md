@@ -30,11 +30,12 @@ the same save files, with its own search engine and interface.
   with what the hero wears now.
 - **[Craft missing piece](#craft-missing-piece):** works out the one piece you would need to
   craft to reach a build your gear can't.
-- **[Gear](#gear):** browse, filter, edit, reforge and lock every piece you own.
-- **[Heroes](#heroes):** every hero's stats in one table, saved builds per hero, and an order by
-  RTA pick rate.
-- **[Import](#import):** reads your gear and heroes straight from the game, or loads a Fribbels
-  save file.
+- **[Gear](#gear):** browse, filter, edit, reforge and lock every piece you own, with a
+  [list of spares you could sell](#surplus-spares).
+- **[Heroes](#heroes):** every hero's stats in one table, the gear each still has to reforge or enhance, saved
+  builds per hero, and an order by RTA pick rate.
+- **[Import](#import):** reads your gear and heroes straight from the game and tells you what changed, or loads
+  a Fribbels save file.
 - **[Secret Shop](#secret-shop):** buys Covenant Bookmarks and Mystic Medals and refreshes the
   shop for you, up to a skystone budget.
 
@@ -259,8 +260,25 @@ The bar above the table searches, filters and changes gear:
   level 90 version.
 - **Unequip, Lock, Unlock** work on everything selected. Ctrl-click or Shift-click selects several pieces;
   double-click edits one.
+- **Sorting:** click a column's name. A small mark above the name means lowest first, below it highest first.
 
 <img src="docs/screenshots/gear-edit.png" alt="Edit gear dialog" width="560">
+
+### Surplus spares
+
+Cleanup advice for a full inventory. Under **More**, set the last dropdown to **Surplus spares** to list the
+spare pieces least worth keeping.
+
+![The Gear screen showing surplus spares](docs/screenshots/gear-surplus.png)
+
+- Only finished spares are judged: +15, not worn by anyone, not locked, and in no saved build.
+- A piece is compared with your other unworn pieces of the same type, set and main stat.
+- It is surplus when at least five of those are better by gear score, by damage score, by support score, by
+  combat score and by speed alike. A piece near the top in any one of them is kept.
+- Selecting a piece says how many spares it was compared with and how many beat it.
+
+This is a suggestion, not a guarantee: it doesn't search builds for every hero. Look over the list before you
+sell or extract anything, and lock the pieces you want left out of it.
 
 ## Heroes
 
@@ -272,6 +290,9 @@ Every hero with the stats and ratings of the gear they wear now.
 - **RTA order:** sorts by pick rate in the latest RTA season for the league you choose, from the game's
   public hero record. The rank also shows in the Optimizer's hero picker.
 - **Use reforged stats:** shows level 85 gear at its level 90 stats.
+- **to do:** the last column counts the gear a hero wears that still needs work in the game. A hammer is pieces
+  ready to reforge (level 85 at +15); arrows are pieces below +15. Click the column's name to bring those
+  heroes to the top. The selected hero's panel says the same in words.
 - **Side panel:** the selected hero's six pieces, with **Optimize**, **Bonus stats**, **Substat mods**,
   **Unequip**, **Lock** and **Unlock**.
 - **Saved builds:** keep what the hero wears as a build, and equip, rename or remove saved ones. Builds saved
@@ -293,6 +314,15 @@ piece's lock and saved builds, and any bonus stats you typed in by hand. By defa
 
 Pressing Read from game sends the captured game data to Fribbels' online service to be decoded. Nothing is
 sent until you press it.
+
+**What changed.** After a merge, the screen lists what the import changed, and keeps it until the next one:
+
+<img src="docs/screenshots/import-changes.png" alt="What the last import changed" width="656">
+
+- new pieces, best first
+- pieces enhanced, reforged or modified, with their level before and after
+- pieces no longer in the game, and who wore them
+- heroes wearing different gear, with the slots that changed
 
 **Save files.** Save a copy of everything, load a save file (Heirloom's or a Fribbels optimizer one), add only
 the gear from a file, or erase everything.
