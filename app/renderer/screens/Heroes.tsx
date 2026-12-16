@@ -17,6 +17,9 @@ import { DataTable, type TableColumn } from "../shared/DataTable";
 import { Toast } from "../shared/Toast";
 import { useRoster } from "../shared/useRoster";
 
+/** Where the hero this screen last showed is kept, and where the Optimizer keeps its own. */
+const SELECTED_HERO = "heirloom.heroes.hero";
+const OPTIMIZER_HERO = "heirloom.optimizer.hero";
 const ELEMENTS = ["fire", "ice", "wind", "light", "dark", "aether"];
 const ELEMENT_NAME: Record<string, string> = { fire: "Fire", ice: "Ice", wind: "Earth", light: "Light", dark: "Dark", aether: "Aether" };
 const ROLES = ["knight", "warrior", "assassin", "mage", "manauser", "ranger"];
@@ -69,8 +72,14 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
   const itemsById = useMemo(() => new Map(roster.items.map((item) => [item.id, item])), [roster.items]);
 
   useEffect(() => {
-    // Start on the first hero by name, the top row of the table
-    if (!heroId && roster.heroes.length) setHeroId([...roster.heroes].sort((a, b) => a.name.localeCompare(b.name))[0].id);
+    if (heroId) {
+      localStorage.setItem(SELECTED_HERO, heroId);
+      return;
+    }
+    if (!roster.heroes.length) return;
+    // Start on the hero this screen last showed, else the one the Optimizer last had, else the first by name
+    const remembered = [localStorage.getItem(SELECTED_HERO), localStorage.getItem(OPTIMIZER_HERO)].find((id) => roster.heroes.some((entry) => entry.id === id));
+    setHeroId(remembered ?? [...roster.heroes].sort((a, b) => a.name.localeCompare(b.name))[0].id);
   }, [heroId, roster.heroes]);
 
   // Saved builds come with the single hero, not with the list
@@ -400,6 +409,7 @@ export function Heroes({ engineStatus, onOptimize }: { engineStatus: EngineStatu
                 onConfirm={() =>
                   void act(`${hero.name} removed`, async () => {
                     await engine.removeHero(hero.id);
+                    localStorage.removeItem(SELECTED_HERO);
                     setHeroId(null);
                     setBuildId(null);
                   })
