@@ -183,7 +183,7 @@ Clicking a build shows its stats against the hero's current ones and its six pie
 
 Pin builds you are choosing between and look at them next to each other.
 
-<img src="docs/screenshots/compare-stats.png" alt="Three pinned builds compared stat by stat" width="760">
+<img src="docs/screenshots/compare-stats.png" alt="Two pinned builds and a saved build compared stat by stat" width="760">
 
 - **Pin:** the pin button at the top right of the Selected build panel keeps that build aside. Up to three can
   be pinned, and pinned builds carry a pin mark in the results.
@@ -196,7 +196,7 @@ Pin builds you are choosing between and look at them next to each other.
 - **Select** puts a build back in the Selected build panel to equip, save or lock. The crossed-out pin takes it
   out of the comparison.
 
-<img src="docs/screenshots/compare-gear.png" alt="The pieces of three pinned builds side by side" width="760">
+<img src="docs/screenshots/compare-gear.png" alt="The pieces of two pinned builds and a saved build side by side" width="760">
 
 Pins stay through new searches, so builds found with different filters can be compared. They clear when you
 pick another hero.
