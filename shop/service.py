@@ -11,6 +11,9 @@ proves it is the helper Heirloom started with a one-time token, and is handed th
                          {"stats": {"refreshes": 0, "spent": 0, "bought": {...}, "elapsed": 0}}
                          {"done": true}   or   {"error": "..."}
 
+Every line of a run is also written to a file in Heirloom's data folder (shop/run-<date>-<time>.log), so
+there is a record of an overnight run whatever happened to Heirloom or the game. The newest ten are kept.
+
 Closing the connection from either side ends the run. The loop itself is in refresher.py, vision.py and window.py.
 
     python service.py --port N --token T [--dry-run]
@@ -89,6 +92,25 @@ class LinkLog(logging.Handler):
                                 "lvl": record.levelname, "m": record.getMessage()}})
 
 
+RUN_LOGS_KEPT = 10
+
+
+def run_log(folder: str) -> logging.Handler | None:
+    """A handler that writes the run to a new file in the folder, after removing all but the newest few."""
+    try:
+        old = sorted(name for name in os.listdir(folder) if name.startswith("run-") and name.endswith(".log"))
+        for name in old[:max(0, len(old) - (RUN_LOGS_KEPT - 1))]:
+            try:
+                os.remove(os.path.join(folder, name))
+            except OSError:
+                pass
+        handler = logging.FileHandler(os.path.join(folder, time.strftime("run-%Y-%m-%d-%H%M%S.log")), encoding="utf-8")
+    except OSError:
+        return None  # a run without a file beats no run
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", datefmt="%Y-%m-%d %H:%M:%S"))
+    return handler
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, required=True)
@@ -123,6 +145,9 @@ def main():
     if isinstance(folder, str) and folder:
         os.makedirs(folder, exist_ok=True)
         R._ext_dir = lambda: folder
+        file_log = run_log(folder)
+        if file_log:
+            log.addHandler(file_log)
 
     if not args.dry_run and not is_admin():
         link.send({"error": "The helper isn't running as administrator, so Epic Seven would ignore its clicks."})

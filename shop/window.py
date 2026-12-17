@@ -122,6 +122,14 @@ def is_minimized(hwnd: int) -> bool:
         return False
 
 
+def is_hung(hwnd: int) -> bool:
+    """True if Windows considers the window's program to have stopped responding."""
+    try:
+        return bool(windll.user32.IsHungAppWindow(hwnd))
+    except Exception:
+        return False
+
+
 def set_client_size(hwnd: int, client_w: int, client_h: int) -> tuple[int, int]:
     """Resize the window so its CLIENT area (the game content) becomes client_w x client_h.
     MoveWindow sizes the outer window, so we add the current non-client border delta.

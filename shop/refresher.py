@@ -129,6 +129,28 @@ class Bot:
     def is_minimized(self) -> bool:
         return W.is_minimized(self.gw.hwnd)
 
+    def frozen(self, watch: float = 3.0, interval: float = 0.5) -> str | None:
+        """Why the game looks frozen, or None if it doesn't. Either Windows says the game has stopped
+        responding, or its picture doesn't change by a single pixel for a few seconds: the Secret Shop
+        always has something moving, so a picture that still is one the game has stopped drawing."""
+        if W.is_hung(self.gw.hwnd):
+            return "Epic Seven has stopped responding."
+        first = self.grab().copy()
+        # Other screens can sit perfectly still; only the Secret Shop is known to keep moving
+        if not V.on_secret_shop_screen(first, self.th):
+            return None
+        deadline = time.time() + watch
+        while time.time() < deadline:
+            if _abort:
+                return None
+            time.sleep(interval)
+            if W.is_hung(self.gw.hwnd):
+                return "Epic Seven has stopped responding."
+            now = self.grab()
+            if now.shape != first.shape or cv2.absdiff(now, first).any():
+                return None
+        return "Epic Seven's screen has frozen: its picture isn't changing and clicks do nothing."
+
     def fit_window(self):
         """Resize the game to the resolution the templates were captured at, so matching is
         reliable no matter how the window was left. Controlled by config auto_resize."""
@@ -306,7 +328,7 @@ class Bot:
             log.info("  refresh confirm not seen (attempt %d/%d), retrying", attempt + 1, tries)
             self.dismiss_dialog()
             time.sleep(0.4)
-        log.warning("Refresh confirm dialog not found after %d tries (out of skystones?).", tries)
+        log.warning("The Refresh confirmation didn't appear after %d tries.", tries)
         self.save_debug(self.grab(), "no_refresh_confirm")
         return False
 
@@ -403,6 +425,9 @@ def run(bot: "Bot"):
     while not _abort:
         if _pause_if_minimized(bot):
             continue
+        if W.is_hung(bot.gw.hwnd):
+            log.error("Epic Seven has stopped responding. Stopping: restart the game, then press Start again.")
+            break
 
         cost = REFRESH_COST
         try:
@@ -426,6 +451,13 @@ def run(bot: "Bot"):
                 break
 
             if not bot.refresh():
+                if _abort:
+                    break
+                # Clicks that open nothing usually mean the game itself froze, not that the shop changed
+                why = bot.frozen()
+                if why:
+                    log.error("%s Stopping: restart the game, then press Start again.", why)
+                    break
                 fails += 1
                 log.warning("Refresh failed (%d/%d) — recovering.", fails, max_fails)
                 if fails >= max_fails:

@@ -375,6 +375,10 @@ The game can sit behind other windows, and your mouse and keyboard stay free. Le
 the run, or ends it if you turn that switch off. The screen keeps a count of refreshes, skystones spent and
 what was bought.
 
+If the game stops responding, the run ends and says so. Every run is also written to a file (`run-<date>-<time>.log`)
+in the `shop` folder of Heirloom's data folder, which the Info screen opens; the newest ten are kept. After an
+overnight run it shows how far the run got and why it ended.
+
 > Automating the game may break Epic Seven's terms of service and could put your account at risk. Use it at
 > your own discretion.
 
