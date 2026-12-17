@@ -1,4 +1,4 @@
-import { Ban, ChevronDown, Target } from "lucide-react";
+import { Ban, ChevronDown, Pencil, Target } from "lucide-react";
 import type { ReactNode } from "react";
 import { FILTER_TIP, RATING_TIP, STAT_TIP } from "./tips";
 import type { GameData } from "../../shared/api";
@@ -142,14 +142,16 @@ interface Props {
   onProblem: (message: string) => void;
   library: Library;
   onApplyLibrary: () => void;
+  /** Opens the hero's stat targets for editing. */
+  onSetTargets: () => void;
   busy: boolean;
 }
 
-export function FilterStrip({ filters, onChange, hero, heroes, game, onProblem, library, onApplyLibrary, busy }: Props) {
+export function FilterStrip({ filters, onChange, hero, heroes, game, onProblem, library, onApplyLibrary, onSetTargets, busy }: Props) {
   // Substat mods are always searched with reforged stats, so switching them on switches that on too
   const set = <K extends keyof Filters>(key: K, value: Filters[K]) => onChange({ ...filters, [key]: value, ...(key === "substatMods" && value ? { useReforgedStats: true } : {}) });
   const chips = chipsFromSlots(filters.sets);
-  // The hero's stat targets, set on the Heroes screen, can become the search's minimums
+  // The hero's stat targets, set here or on the Heroes screen, can become the search's minimums
   const targets = heroTargets(hero);
   const targetCount = Object.keys(targets).length;
   const targetsApplied = Object.entries(targets).every(([key, want]) => filters.stats[key as StatKey].min === want);
@@ -280,11 +282,16 @@ export function FilterStrip({ filters, onChange, hero, heroes, game, onProblem, 
         <h2 id="group-stats" title={FILTER_TIP.stats}>
           Stats
           {hero && (
+            <button type="button" className="ghost-button use-targets set-targets" disabled={busy} title="Set the least this hero should have of each stat, with the Hero library's numbers to pick from" onClick={onSetTargets}>
+              <Pencil size={12} aria-hidden="true" /> {targetCount === 0 ? "Set targets" : "Edit targets"}
+            </button>
+          )}
+          {hero && (
             <button
               type="button"
               className="ghost-button use-targets"
               disabled={busy || targetCount === 0 || targetsApplied}
-              title={targetCount === 0 ? `${hero.name} has no stat targets yet. Set them on the Heroes screen: select the hero, then press Set beside Targets.` : targetsApplied ? "The minimums already match this hero's stat targets" : "Set the minimums to this hero's stat targets, so every build found meets them"}
+              title={targetCount === 0 ? `${hero.name} has no stat targets yet. Press Set targets to add them.` : targetsApplied ? "The minimums already match this hero's stat targets" : "Set the minimums to this hero's stat targets, so every build found meets them"}
               onClick={() => set("stats", { ...filters.stats, ...Object.fromEntries(Object.entries(targets).map(([key, want]) => [key, { ...filters.stats[key as StatKey], min: want }])) })}
             >
               <Target size={12} aria-hidden="true" /> Use targets

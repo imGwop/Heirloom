@@ -120,6 +120,9 @@ What a build must have; leave them empty to allow anything. The panel is on the 
 
 - **Stats:** limits on the hero's final stats. The left box is the least a build must have, the right box the
   most. The **current** column is the hero as geared now and **library** is what other players' builds have.
+- **Set targets** (or **Edit targets**)**:** opens the hero's [stat targets](#stat-targets) without leaving the
+  Optimizer. A Library column shows what other players' builds have, from the builds picked in the Hero library
+  panel: click a number to take it, or **Fill key stats** to take the hero's key stats at once.
 - **Use targets:** fills the least boxes from the hero's [stat targets](#stat-targets), so every build found
   meets them. It is greyed out for a hero with no targets.
 - **Substat priority:** tells the search which substats matter for this hero, from -1 to 3. Every piece is
@@ -323,7 +326,8 @@ Goals for a hero, such as 280 speed and 100% crit chance, so you can see who sti
   when met.
 - **In the list**, a stat below its target is shown in amber, and the **to do** column carries a target mark.
   Sorting by that column brings those heroes up.
-- **In the Optimizer**, **Use targets** in the Stats filters turns them into the search's minimums.
+- **In the Optimizer**, **Set targets** edits them with the Hero library's numbers to pick from, and
+  **Use targets** turns them into the search's minimums.
 
 Targets are kept in your save file with the hero.
 

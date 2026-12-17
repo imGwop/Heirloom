@@ -15,7 +15,9 @@ import { useHeroLibrary } from "../optimizer/HeroLibrary";
 import { HeroPicker } from "../optimizer/HeroPicker";
 import { modBuildName, modSettings, type ModSettings } from "../optimizer/mods";
 import { ModsDialog } from "../optimizer/ModsDialog";
-import { applyLibrary, MAX_APPLY_PERMUTATIONS, TOP_PERCENT_BY_PERCENTILE } from "../optimizer/library";
+import { applyLibrary, MAX_APPLY_PERMUTATIONS, roundFilterValue, TOP_PERCENT_BY_PERCENTILE } from "../optimizer/library";
+import type { StatTargets } from "../heroes/targets";
+import { TargetsDialog, type LibraryTargets } from "../heroes/TargetsDialog";
 import { fitZoom, MIN_ZOOM } from "../shared/fit";
 import { PAGE_SIZE, ResultsTable, type ColumnView, type Sort } from "../optimizer/ResultsTable";
 import { isCraftedId, SLOTS, type Hero, type Item, type ResultRow } from "../optimizer/types";
@@ -65,6 +67,7 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
   const [busy, setBusy] = useState(false);
   const [modsOpen, setModsOpen] = useState(false);
   const [bonusOpen, setBonusOpen] = useState(false);
+  const [targetsOpen, setTargetsOpen] = useState(false);
   // Builds kept aside to compare. They outlive the search they came from, but not the hero.
   const [pins, setPins] = useState<Pin[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -193,6 +196,22 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
   const poolSize = pool && detail ? sizeOf(pool, detail.hero) : 0;
   const heroName = heroes.find((entry) => entry.id === heroId)?.name ?? null;
   const library = useHeroLibrary(heroName, game);
+
+  // The library's numbers as the targets editor offers them: the same builds and point as the panel shows
+  const libraryTargets = useMemo<LibraryTargets | null>(() => {
+    if (library.builds.length === 0) return null;
+    const { scope, percentile, sets, artifact } = library.choice;
+    // The set combo and artifact picked in the panel narrow the builds, so the line says so
+    const picked = sets !== null || artifact !== null ? " matching your picks" : "";
+    return {
+      from: `${scope === 100 ? "all builds" : `top ${scope}% by GS`}, ${percentile === 50 ? "median" : `${percentile}th pct`}, ${library.builds.length.toLocaleString()} builds${picked}`,
+      value: (key) => {
+        const value = library.value(key);
+        return value === null ? null : roundFilterValue(value, key);
+      },
+      keyStats: (library.importance ?? []).filter((entry) => entry.key).map((entry) => entry.stat),
+    };
+  }, [library]);
 
   /** Sets the filters from the Hero Library builds picked in its panel, and saves them for this hero. */
   async function applyLibraryToFilters() {
@@ -339,6 +358,23 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
       await window.heirloom.data.save();
       setProblem(null);
       setNotice("Bonus stats saved");
+    } catch (error) {
+      setProblem(message(error));
+    }
+  }
+
+  /** Saves the hero's stat targets, set here from the Hero Library's numbers or by hand. */
+  async function saveTargets(targets: StatTargets) {
+    if (!heroId) return;
+    setTargetsOpen(false);
+    try {
+      await engine.setStatTargets(heroId, targets);
+      const response = await engine.hero(heroId, reforged);
+      if (currentHero.current === heroId && response.hero) setDetail(response);
+      void engine.heroes(true).then(setHeroes);
+      await window.heirloom.data.save();
+      setProblem(null);
+      setNotice(Object.keys(targets).length > 0 ? "Targets saved" : "Targets cleared");
     } catch (error) {
       setProblem(message(error));
     }
@@ -550,7 +586,7 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
           }}
         />
       )}
-      <FilterStrip filters={filters} onChange={setFilters} hero={hero} heroes={heroes} game={game} onProblem={setProblem} library={library} onApplyLibrary={() => void applyLibraryToFilters()} busy={running} />
+      <FilterStrip filters={filters} onChange={setFilters} hero={hero} heroes={heroes} game={game} onProblem={setProblem} library={library} onApplyLibrary={() => void applyLibraryToFilters()} onSetTargets={() => setTargetsOpen(true)} busy={running} />
 
       <div className="opt-body">
         <section className="opt-results" aria-label="Builds">
@@ -572,6 +608,7 @@ export function Optimizer({ engineStatus, active, requestedHero, onOpenImport }:
         </section>
         {hero && <BuildPanel hero={hero} row={selected} itemsById={itemsById} heroes={heroes} game={game} reforged={reforged} busy={busy} onEquip={() => void equip()} onSave={() => void save()} onLock={(locking) => void lock(locking)} pinned={selectedPinned} pinBlocked={pins.length >= MAX_PINS ? `${MAX_PINS} builds are pinned already. Unpin one first.` : null} onPin={togglePin} />}
       </div>
+      {targetsOpen && hero && <TargetsDialog hero={hero} library={libraryTargets} onSave={(targets) => void saveTargets(targets)} onClose={() => setTargetsOpen(false)} />}
       {bonusOpen && hero && game && <BonusDialog hero={hero} game={game} onSave={(form) => void saveBonusStats(form)} onClose={() => setBonusOpen(false)} />}
       {compareOpen && hero && game && (pins.length > 0 || savedBuilds.length > 0) && (
         <CompareDialog
