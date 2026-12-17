@@ -101,6 +101,20 @@ DISPLAY_NAMES = {"covenant_bookmark": "Covenant Bookmark", "mystic_medal": "Myst
                  "friendship_points": "Friendship Bookmark"}
 
 
+# How far (pixels, at the 1108x623 window) a Buy button's centre may sit from its item's centre and still be
+# on the same row. Rows are about 125 apart and a button sits about 20 below its item.
+ROW_REACH = 40
+
+
+# Where the purchase popup draws the item being bought (at the 1108x623 window), with a little slack. The same
+# icon as in the list, at the same size. The dimmed list behind the popup lies outside this box.
+POPUP_ICON_BOX = (418, 248, 522, 354)  # x0, y0, x1, y1
+# The template's outer edge is trimmed for this check, and the match must be about as bright as the template:
+# a faint copy of the list showing through the popup is neither
+POPUP_TRIM = 8
+POPUP_MIN_BRIGHTNESS = 0.7
+
+
 def _name(target: str) -> str:
     return DISPLAY_NAMES.get(target, target)
 
@@ -208,8 +222,7 @@ class Bot:
         for page in range(int(sc["max_pages"])):
             if _abort:
                 return
-            screen = self.grab()
-            self._buy_visible(screen)
+            self._buy_visible()
             before = self.grab()
             self.inp.scroll(-int(sc["step_notches"]), px, py)
             time.sleep(self.d["loop_idle"] + 0.3)
@@ -218,24 +231,47 @@ class Bot:
                 break  # nothing new scrolled into view -> bottom reached
         self.scroll_to_top()
 
-    def _buy_visible(self, screen):
-        buys = self.find_all("buy_button", screen)
+    def _settled(self, timeout: float = 2.0, interval: float = 0.15):
+        """A picture of the shop taken once its list has stopped moving. After a scroll the list glides and
+        bounces for a moment; an item read then is not where the click lands."""
+        x0 = int(self.scroll_cfg.get("settle_region_x", 560))  # right of the shopkeeper, who never stops moving
+        prev = self.grab()
+        deadline = time.time() + timeout
+        while time.time() < deadline and not _abort:
+            time.sleep(interval)
+            now = self.grab()
+            if now.shape == prev.shape and not cv2.absdiff(now[:, x0:], prev[:, x0:]).any():
+                return now
+            prev = now
+        return prev
+
+    def _buyable(self, screen, tried):
+        """The first wanted item in this picture with an available (green) Buy button on its own row, as
+        (target, item, button). Item and button come from the same picture, so they belong together.
+        Already-bought (greyed) and half-scrolled items have no such button and are passed over."""
+        buys = [b for b in self.find_all("buy_button", screen) if self._is_available(screen, b)]
         for target in self.cfg["buy_targets"]:
+            for m in self._find_items(target, screen):
+                row = [b for b in buys if abs(b.y - m.y) <= ROW_REACH]
+                # Two buttons within reach of one item means the rows can't be told apart: buy nothing
+                if len(row) != 1 or (target, m.y // 10) in tried:
+                    continue
+                return target, m, row[0]
+        return None
+
+    def _buy_visible(self, screen=None):
+        tried = set()
+        for _ in range(8):  # more than a page can hold
             if _abort:
                 return
-            for m in self._find_items(target, screen):
-                if _abort:
-                    return
-                # Only act on items that are buyable RIGHT NOW: an available (green) Buy
-                # button in the same row. Already-bought (greyed) or partially-scrolled
-                # items are skipped silently — no re-attempt and no log noise.
-                if not buys:
-                    continue
-                row = min(buys, key=lambda b: abs(b.y - m.y))
-                if abs(row.y - m.y) > 40 or not self._is_available(screen, row):
-                    continue
-                log.info("Found %s — buying.", _name(target))
-                self._buy_one(m, target)
+            self.dismiss_dialog()
+            found = self._buyable(self._settled(), tried)
+            if not found:
+                return
+            target, item, button = found
+            tried.add((target, item.y // 10))
+            log.info("Found %s — buying.", _name(target))
+            self._buy_one(target, item, button)
 
     def dismiss_dialog(self, tries: int = 4) -> bool:
         """Close any open Cancel/Confirm or Buy popup (click Cancel). Loops because a popup
@@ -263,26 +299,42 @@ class Bot:
         b, g, r = reg[:, :, 0].mean(), reg[:, :, 1].mean(), reg[:, :, 2].mean()
         return (g - max(b, r)) >= self.cfg.get("buy_green_dom", 20)
 
-    def _buy_one(self, item_match: "V.Match", target: str):
-        # Click the Buy button on the SAME row as the target item (buy buttons share an x,
-        # so match by row/y) to open its purchase popup, then confirm — but ONLY after
-        # verifying a real purchase popup actually opened, so we never buy the wrong item.
-        self.dismiss_dialog()
-        screen = self.grab()
-        buys = self.find_all("buy_button", screen)
-        if not buys:
+    def _popup_sells(self, target: str, screen) -> bool:
+        """True if the purchase popup in this picture shows the wanted item, and not some other one."""
+        x0, y0, x1, y1 = POPUP_ICON_BOX
+        area = screen[y0:y1, x0:x1]
+        icon = V.load_template(target)[POPUP_TRIM:-POPUP_TRIM, POPUP_TRIM:-POPUP_TRIM]
+        if area.shape[0] < icon.shape[0] or area.shape[1] < icon.shape[1]:
+            return False
+        res = cv2.matchTemplate(area, icon, cv2.TM_CCOEFF_NORMED)
+        _minv, score, _minl, (x, y) = cv2.minMaxLoc(res)
+        if score < self.th:
+            return False
+        seen = area[y:y + icon.shape[0], x:x + icon.shape[1]]
+        return float(seen.mean()) >= POPUP_MIN_BRIGHTNESS * float(icon.mean())
+
+    def _buy_one(self, target: str, item: "V.Match", button: "V.Match"):
+        """Open the purchase popup with the item's own Buy button and confirm it, but only if the list hasn't
+        moved since the item was read and a real purchase popup opened. Anything else: cancel and move on."""
+        # One last look right before the click: the item must still be exactly where it was read
+        check = self.grab()
+        still = [m for m in self._find_items(target, check) if abs(m.x - item.x) <= 3 and abs(m.y - item.y) <= 3]
+        if not still:
+            log.info("  the list moved before the click for %s - looking again", _name(target))
             return
-        row_buy = min(buys, key=lambda b: abs(b.y - item_match.y))
-        if abs(row_buy.y - item_match.y) > 40 or not self._is_available(screen, row_buy):
-            # No available (green) Buy button in this row -> already bought / sold out.
-            return
-        self.click_match(row_buy, self.d["after_click"])  # should open the purchase popup
+        self.click_match(button, self.d["after_click"])  # should open the purchase popup
         screen = self.grab()
         # A real purchase popup has a Cancel button. If it's absent, the click didn't open a
         # popup (or hit the wrong spot) — do NOT click buy_confirm, because it can match a
         # shop "Buy" button and buy the wrong item. Bail safely instead.
         if not self.find("cancel_button", screen):
             log.info("  purchase popup didn't open for %s - skipping", _name(target))
+            return
+        # The popup names what it sells. If that isn't the wanted item, the click landed on another row
+        if not self._popup_sells(target, screen):
+            log.warning("  the purchase popup isn't for %s - cancelling, nothing bought", _name(target))
+            self.save_debug(screen, "wrong_popup")
+            self.dismiss_dialog()
             return
         confirm = self.find("buy_confirm", screen)
         if not confirm:
